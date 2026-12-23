@@ -101,6 +101,31 @@ FileCodeBox 支持 **MCP Streamable HTTP**，可从兼容的 AI 客户端创建�
 - 寄件/取件切换抖动修复：`/` 与 `/send` 共用 `TransferView.vue` 外壳与稳定路由 key，路由过渡统一为 `out-in` 并移除离场位移与绝对定位，切页不再双屏重叠或整页重挂载。
 - 取件面板版式放大：增加标题说明、取件小贴士卡与最小高度，放大 OTP 取件码格、查询按钮与间距，与寄件面板观感均衡；页脚显式使用页面背景色 `var(--clone-bg)`，与页面背景保持一致。
 
+### 部署方式与一键脚本
+
+| 方式 | 适用场景 | 说明 |
+|---|---|---|
+| **本地 Fork 一键脚本（推荐）** | Windows / Linux / macOS / Git Bash | 根目录 `deploy.bat`（Windows）或 `sh deploy.sh`（Linux/macOS/Git Bash），使用 `deploy/docker-compose.local.yml` 本地构建镜像并启动，包含双主题与后台改动 |
+| **Docker Compose（官方镜像）** | 快速体验上游原版 | 根目录 `docker-compose.yml` 或 `deploy.sh up-published`，使用 `lanol/filecodebox:2.9.4`，不含本 Fork 改动 |
+| **Docker Run** | 单容器临时运行 | `docker run -d --name filecodebox -p 12345:12345 -v fcb-data:/app/data lanol/filecodebox:latest` |
+| **手动 Python 运行** | 本机调试 / 无 Docker 环境 | `pip install -r requirements.txt` 后执行 `python main.py` |
+| **GitHub Actions 镜像** | 发布多架构镜像 | `.github/workflows/docker-image.yml` 在推送分支/标签时构建 `linux/amd64,linux/arm64` 镜像并推送到 Docker Hub |
+| **CCS 生产部署** | 当前线上 `http://192.3.179.10/filebox/` | `sh scripts/build-frontend.sh ccs` 构建前端后，按 `deploy/ccs/README.md` 同步并用 `deploy/ccs/compose.yml` 启动，反向代理由现有 Caddy 负责，不在一键脚本内改动 |
+
+一键脚本常用命令（Windows 将 `sh deploy.sh` 换成 `deploy.bat`）：
+
+```bash
+sh deploy.sh                 # 等价于 sh deploy.sh up：构建本地 Fork 镜像并启动
+FCB_PORT=8080 sh deploy.sh up # 指定对外端口
+sh deploy.sh up-published    # 使用上游官方镜像启动（不含 Fork 改动）
+sh deploy.sh logs            # 查看日志
+sh deploy.sh status          # 查看容器状态
+sh deploy.sh restart         # 重启
+sh deploy.sh down            # 停止并删除容器（数据卷 fcb-data 保留）
+```
+
+可用环境变量：`FCB_PORT`（默认 `12345`）、`FCB_IMAGE`（默认 `filecodebox-fork:local`）、`FCB_LOG_LEVEL`（默认 `warning`）。脚本会先检查 Docker 与 Docker Compose 是否可用；构建本地镜像需要能够访问 GitHub（`Dockerfile` 会拉取 2023 主题依赖）。
+
 ### 源码与构建
 
 - 2024 前端源码收纳在 `fcb-fronted/`，使用锁定版本的 `pnpm@9.15.9` 构建。

@@ -1,0 +1,25 @@
+services:
+  file-code-box:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: ${FCB_IMAGE:-filecodebox-fork:local}
+    restart: unless-stopped
+    volumes:
+      - fcb-data:/app/data:rw
+    ports:
+      - "${FCB_PORT:-12345}:12345"
+    environment:
+      APP_ENV: production
+      LOG_LEVEL: ${FCB_LOG_LEVEL:-warning}
+      ACCESS_LOG: "false"
+      WORKERS: 1
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  fcb-data:
+    external: false
