@@ -623,10 +623,15 @@ const expirationChoices = computed(() => {
     minute: [10, 30, 60],
     hour: [1, 6, 12],
     day: [1, 3, 7, 30],
+    week: [1, 2],
+    month: [1, 3, 6],
+    year: [1],
     count: [1, 5, 10],
     forever: [1]
   }
   for (const method of config.expire_style) {
+    // 复刻页使用固定候选值，自定义时长输入在常规寄件页使用
+    if (method === 'custom') continue
     const values = valueSets[method] ?? [1]
     for (const value of values) {
       if (!isExpirationWithinLimit(method, String(value), config.max_save_seconds || 0)) continue
@@ -655,6 +660,12 @@ const getUnit = (method: string, amount?: string | number) => {
       return t(single ? 'clone.sendPanel.units.hour' : 'clone.sendPanel.units.hours')
     case 'day':
       return t(single ? 'clone.sendPanel.units.day' : 'clone.sendPanel.units.days')
+    case 'week':
+      return t(single ? 'clone.sendPanel.units.week' : 'clone.sendPanel.units.weeks')
+    case 'month':
+      return t(single ? 'clone.sendPanel.units.month' : 'clone.sendPanel.units.months')
+    case 'year':
+      return t(single ? 'clone.sendPanel.units.year' : 'clone.sendPanel.units.years')
     case 'count':
       return t(single ? 'clone.sendPanel.units.time' : 'clone.sendPanel.units.times')
     default:

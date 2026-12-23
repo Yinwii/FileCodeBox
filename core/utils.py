@@ -147,6 +147,9 @@ async def max_save_times_desc(max_save_seconds: int):
         else:
             return ""
 
+    if max_save_seconds <= 0:
+        return "最长保存时间：不限制", "Max save time: unlimited"
+
     max_timedelta = datetime.timedelta(seconds=max_save_seconds)
     desc_zh, desc_en = "最长保存时间：", "Max save time: "
     desc_zh += gen_desc_zh(max_timedelta.days, "天")

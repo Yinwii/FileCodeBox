@@ -24,13 +24,26 @@ CODE_GENERATE_OPTIONS = [
 
 
 FILE_SIZE_UNITS = {"KB": 1024, "MB": 1024**2, "GB": 1024**3}
-SAVE_TIME_UNITS = {"second": 1, "minute": 60, "hour": 3600, "day": 86400}
+SAVE_TIME_UNITS = {
+    "second": 1,
+    "minute": 60,
+    "hour": 3600,
+    "day": 86400,
+    "week": 7 * 86400,
+    "month": 30 * 86400,
+    "year": 365 * 86400,
+}
+SAVE_TIME_FOREVER = "forever"
 EXPIRE_STYLE_OPTIONS = [
     ("day", "按天"),
     ("hour", "按小时"),
     ("minute", "按分钟"),
+    ("week", "按周"),
+    ("month", "按月"),
+    ("year", "按年"),
     ("forever", "永久"),
     ("count", "按取件次数"),
+    ("custom", "自定义时长"),
 ]
 
 # 初始化页为服务端渲染的独立 HTML，不加载 Vue 前端，这里内联一套与
@@ -586,11 +599,16 @@ def parse_setup_options(data: dict) -> dict:
         data, "upload_size_value", 10, "文件大小限制", min_value=1
     )
 
-    save_time_unit = get_form_value(data, "save_time_unit", "day")
-    if save_time_unit not in SAVE_TIME_UNITS:
+    save_time_unit = get_form_value(data, "save_time_unit", SAVE_TIME_FOREVER)
+    if save_time_unit != SAVE_TIME_FOREVER and save_time_unit not in SAVE_TIME_UNITS:
         raise ValueError("最长保存时间单位不正确")
     save_time_value = parse_int_field(
         data, "save_time_value", 0, "最长保存时间", min_value=0
+    )
+    max_save_seconds = (
+        0
+        if save_time_unit == SAVE_TIME_FOREVER
+        else save_time_value * SAVE_TIME_UNITS[save_time_unit]
     )
 
     expire_styles = get_form_list(data, "expire_style")
@@ -625,7 +643,7 @@ def parse_setup_options(data: dict) -> dict:
             data, "login_minute", DEFAULT_CONFIG["login_minute"], "登录失败检测窗口", 1
         ),
         "expire_style": expire_styles,
-        "max_save_seconds": save_time_value * SAVE_TIME_UNITS[save_time_unit],
+        "max_save_seconds": max_save_seconds,
         "open_upload": int(normalize_bool_field(data, "open_upload", True)),
         "upload_count": parse_int_field(
             data, "upload_count", DEFAULT_CONFIG["upload_count"], "上传次数限制", 1
@@ -656,7 +674,7 @@ def build_setup_page(error: str = "", form: dict | None = None) -> str:
     upload_size_value = html.escape(get_form_value(form, "upload_size_value", "10"))
     upload_size_unit = get_form_value(form, "upload_size_unit", "MB").upper()
     save_time_value = html.escape(get_form_value(form, "save_time_value", "0"))
-    save_time_unit = get_form_value(form, "save_time_unit", "day")
+    save_time_unit = get_form_value(form, "save_time_unit", SAVE_TIME_FOREVER)
     upload_minute = html.escape(
         get_form_value(form, "upload_minute", str(DEFAULT_CONFIG["upload_minute"]))
     )
@@ -699,6 +717,10 @@ def build_setup_page(error: str = "", form: dict | None = None) -> str:
             ("minute", "分钟"),
             ("hour", "小时"),
             ("day", "天"),
+            ("week", "周"),
+            ("month", "月"),
+            ("year", "年"),
+            (SAVE_TIME_FOREVER, "永久（不限制）"),
         ]
     )
     code_type_options = "\n".join(
@@ -1030,7 +1052,7 @@ def build_setup_page(error: str = "", form: dict | None = None) -> str:
             <input name="login_minute" type="number" min="1" value="{login_minute}" aria-label="登录失败检测窗口分钟" required>
           </div>
 
-          <label for="save_time_value">最长保存时间</label>
+          <label for="save_time_value">最长保存时间 <span class="compact-help">单位选“永久”时表示不限制</span></label>
           <div class="row">
             <input id="save_time_value" name="save_time_value" type="number" min="0" value="{save_time_value}" required>
             <select name="save_time_unit" aria-label="最长保存时间单位">

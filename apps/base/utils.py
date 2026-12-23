@@ -62,28 +62,37 @@ async def get_expire_info(
     now = await get_now()
     code = None
 
+    # max_save_seconds <= 0 表示不限制最长保存时间（永久）
     max_save_seconds = settings.max_save_seconds
-    if max_save_seconds <= 0:
-        max_save_seconds = 7 * 24 * 60 * 60
-    max_timedelta = datetime.timedelta(seconds=max_save_seconds)
+    max_timedelta = (
+        datetime.timedelta(seconds=max_save_seconds) if max_save_seconds > 0 else None
+    )
 
     expire_styles = {
         "day": lambda: now + datetime.timedelta(days=expire_value),
         "hour": lambda: now + datetime.timedelta(hours=expire_value),
         "minute": lambda: now + datetime.timedelta(minutes=expire_value),
+        # 月按 30 天、年按 365 天计，与前端展示/上限换算保持一致
+        "week": lambda: now + datetime.timedelta(weeks=expire_value),
+        "month": lambda: now + datetime.timedelta(days=expire_value * 30),
+        "year": lambda: now + datetime.timedelta(days=expire_value * 365),
+        "custom": lambda: now + datetime.timedelta(seconds=expire_value),
         "count": lambda: (now + datetime.timedelta(days=1), expire_value),
         "forever": lambda: (None, None),
     }
 
     if expire_style in expire_styles:
-        result = expire_styles[expire_style]()
+        try:
+            result = expire_styles[expire_style]()
+        except OverflowError:
+            raise HTTPException(status_code=400, detail="过期时间过长")
         if isinstance(result, tuple):
             expired_at, extra = result
             if expire_style == "count":
                 expired_count = extra
         else:
             expired_at = result
-        if expired_at and expired_at - now > max_timedelta:
+        if expired_at and max_timedelta and expired_at - now > max_timedelta:
             limit_zh, _ = await max_save_times_desc(max_save_seconds)
             raise HTTPException(status_code=403, detail=f"{limit_zh}，可换用其他方式")
     else:

@@ -28,11 +28,14 @@ export function useLocalShare() {
   const expireOptions = computed(() => {
     const styles = configStore.config.expire_style?.length
       ? configStore.config.expire_style
-      : ['day', 'hour', 'minute', 'forever', 'count']
-    return styles.map((value) => ({
-      value,
-      label: t(`send.time.${value}`)
-    }))
+      : ['day', 'hour', 'minute', 'week', 'month', 'year', 'forever', 'count']
+    // 本地面板使用数字输入框，不支持自定义时长文本
+    return styles
+      .filter((value) => value !== 'custom')
+      .map((value) => ({
+        value,
+        label: t(`send.time.${value}`)
+      }))
   })
 
   const breadcrumbs = computed(() => {

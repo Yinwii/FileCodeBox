@@ -10,6 +10,22 @@ ADMIN_SESSION_EXPIRE_DEFAULT = 30 * 24 * 60 * 60
 ADMIN_SESSION_EXPIRE_MIN = 24 * 60 * 60
 ADMIN_SESSION_EXPIRE_MAX = 365 * 24 * 60 * 60
 
+# 支持的过期方式：
+# day/hour/minute/week/month/year 为固定时长（月按 30 天、年按 365 天计），
+# custom 表示 expire_value 以秒为单位的自定义时长，
+# forever 永久，count 按下载次数（同时有 1 天时间窗口）。
+VALID_EXPIRE_STYLES = (
+    "day",
+    "hour",
+    "minute",
+    "week",
+    "month",
+    "year",
+    "custom",
+    "forever",
+    "count",
+)
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 data_root = BASE_DIR / "data"
 
@@ -35,6 +51,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "s3_hostname": "",
     "s3_addressing_style": "auto",
     "s3_proxy": 0,
+    # 0 表示不限制最长保存时间（永久）
     "max_save_seconds": 0,
     "aws_session_token": "",
     "onedrive_domain": "",
@@ -54,7 +71,17 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "guest_upload_size": 0,
     "admin_upload_size": 0,
     "allowed_file_types": ["*"],
-    "expire_style": ["day", "hour", "minute", "forever", "count"],
+    "expire_style": [
+        "day",
+        "hour",
+        "minute",
+        "week",
+        "month",
+        "year",
+        "forever",
+        "count",
+        "custom",
+    ],
     "code_generate_type": "secret",
     "upload_minute": 1,
     "enable_chunk": 0,

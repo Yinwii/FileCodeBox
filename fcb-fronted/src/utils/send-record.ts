@@ -1,4 +1,5 @@
 import type { ApiResponse, SendType, SentFileRecord } from '@/types'
+import { parseDurationToSeconds } from '@/utils/config-form'
 
 type Translate = (key: string, params?: Record<string, string | number>) => string
 
@@ -17,7 +18,10 @@ type BuildSentRecordInput = {
 const expirationSecondsByMethod: Record<string, number> = {
   minute: 60,
   hour: 3600,
-  day: 86400
+  day: 86400,
+  week: 7 * 86400,
+  month: 30 * 86400,
+  year: 365 * 86400
 }
 
 export function isExpirationWithinLimit(
@@ -26,6 +30,13 @@ export function isExpirationWithinLimit(
   maxSaveSeconds: number
 ): boolean {
   if (method === 'forever' || method === 'count') return true
+
+  if (method === 'custom') {
+    const seconds = parseDurationToSeconds(value)
+    if (seconds === null) return false
+    return maxSaveSeconds <= 0 || seconds <= maxSaveSeconds
+  }
+
   if (maxSaveSeconds === 0) return true
 
   const multiplier = expirationSecondsByMethod[method]
@@ -42,6 +53,9 @@ export function formatExpirationTime(
 ): string {
   if (method === 'forever') return translate('send.expiration.units.forever')
   if (method === 'count') return translate('send.messages.expiresAfterCount', { count: value })
+  if (method === 'custom') {
+    return translate('send.messages.expiresAfterCustom', { duration: value })
+  }
 
   const now = new Date()
   const expireValue = parseInt(value)
@@ -55,6 +69,15 @@ export function formatExpirationTime(
       break
     case 'day':
       now.setDate(now.getDate() + expireValue)
+      break
+    case 'week':
+      now.setDate(now.getDate() + expireValue * 7)
+      break
+    case 'month':
+      now.setDate(now.getDate() + expireValue * 30)
+      break
+    case 'year':
+      now.setDate(now.getDate() + expireValue * 365)
       break
     default:
       return translate('send.messages.expiresAfter', { value, unit: getUnit(method) })

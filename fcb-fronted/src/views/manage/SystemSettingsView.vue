@@ -29,6 +29,7 @@ const {
   adminUploadSizeUnit,
   saveTime,
   saveTimeUnit,
+  saveTimeCustom,
   adminSessionDays,
   refreshConfig,
   submitConfig,
@@ -138,7 +139,12 @@ const saveTimeUnitOptions = computed<Array<{ value: SaveTimeUnit; label: string 
   { value: '秒', label: t('common.second') },
   { value: '分', label: t('common.minute') },
   { value: '时', label: t('common.hour') },
-  { value: '天', label: t('common.day') }
+  { value: '天', label: t('common.day') },
+  { value: '周', label: t('manage.settings.timeUnits.week') },
+  { value: '月', label: t('manage.settings.timeUnits.month') },
+  { value: '年', label: t('manage.settings.timeUnits.year') },
+  { value: '自定义', label: t('manage.settings.timeUnits.custom') },
+  { value: '永久', label: t('manage.settings.timeUnits.forever') }
 ])
 const storageLimitUnitOptions: Array<{ value: FileSizeUnit; label: string }> = [
   { value: 'KB', label: 'KB' },
@@ -183,8 +189,8 @@ const setSizeUnit = (value: string | number) => {
 }
 const setSaveTimeUnit = (value: string | number) => {
   const next = String(value)
-  if (next === '秒' || next === '分' || next === '时' || next === '天') {
-    saveTimeUnit.value = next
+  if (saveTimeUnitOptions.value.some((option) => option.value === next)) {
+    saveTimeUnit.value = next as SaveTimeUnit
   }
 }
 const setStorageLimitUnit = (value: string | number) => {
@@ -955,7 +961,7 @@ onMounted(() => {
               </label>
               <div class="flex flex-wrap gap-3">
                 <label
-                  v-for="style in ['day', 'hour', 'minute', 'forever', 'count']"
+                  v-for="style in ['day', 'hour', 'minute', 'week', 'month', 'year', 'forever', 'count', 'custom']"
                   :key="style"
                   class="relative inline-flex items-center group cursor-pointer"
                 >
@@ -1008,11 +1014,25 @@ onMounted(() => {
               >
                 {{ t('manage.settings.maxSaveTime') }}
               </label>
-              <div class="flex items-center space-x-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <input
+                  v-if="saveTimeUnit !== '永久' && saveTimeUnit !== '自定义'"
                   type="number"
-                  v-model="saveTime"
+                  min="0"
+                  v-model.number="saveTime"
                   class="w-24 rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none"
+                  :class="[
+                    isDarkMode
+                      ? 'border-white/10 bg-zinc-950/45 text-white placeholder-zinc-500 hover:border-white/20'
+                      : 'border-zinc-200/80 bg-white/80 text-zinc-950 placeholder-zinc-400 hover:border-zinc-300'
+                  ]"
+                />
+                <input
+                  v-if="saveTimeUnit === '自定义'"
+                  type="text"
+                  v-model="saveTimeCustom"
+                  :placeholder="t('manage.settings.saveTimeCustomPlaceholder')"
+                  class="w-52 rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none"
                   :class="[
                     isDarkMode
                       ? 'border-white/10 bg-zinc-950/45 text-white placeholder-zinc-500 hover:border-white/20'
@@ -1022,10 +1042,13 @@ onMounted(() => {
                 <ModernSelect
                   :model-value="saveTimeUnit"
                   :options="saveTimeUnitOptions"
-                  class="w-24"
+                  class="w-28"
                   @update:model-value="setSaveTimeUnit"
                 />
               </div>
+              <p class="text-xs" :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']">
+                {{ t('manage.settings.saveTimeHelp') }}
+              </p>
             </div>
 
             <div class="space-y-2">

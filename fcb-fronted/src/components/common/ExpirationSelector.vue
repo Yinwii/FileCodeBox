@@ -16,9 +16,9 @@
           <input
             :value="expirationValue"
             @input="updateValue"
-            type="number"
+            :type="expirationMethod === 'custom' ? 'text' : 'number'"
             :placeholder="getPlaceholder()"
-            min="1"
+            :min="expirationMethod === 'custom' ? undefined : 1"
             :class="[
               'w-full h-full px-5 pr-32 rounded-2xl placeholder-gray-400 transition-all duration-300',
               'focus:outline-none focus:ring-2 focus:ring-offset-0',
@@ -30,6 +30,7 @@
             ]"
           />
           <div
+            v-if="expirationMethod !== 'custom'"
             class="absolute right-28 top-0 h-full flex flex-col border-l"
             :class="[isDarkMode ? 'border-zinc-800' : 'border-slate-200']"
           >
@@ -146,6 +147,14 @@ const getPlaceholder = () => {
       return t('send.expiration.placeholders.hours')
     case 'day':
       return t('send.expiration.placeholders.days')
+    case 'week':
+      return t('send.expiration.placeholders.weeks')
+    case 'month':
+      return t('send.expiration.placeholders.months')
+    case 'year':
+      return t('send.expiration.placeholders.years')
+    case 'custom':
+      return t('send.expiration.placeholders.custom')
     default:
       return t('send.expiration.placeholders.default')
   }

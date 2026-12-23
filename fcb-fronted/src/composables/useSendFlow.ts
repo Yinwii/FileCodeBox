@@ -11,6 +11,7 @@ import { copyToClipboard } from '@/utils/clipboard'
 import { getErrorMessage } from '@/utils/common'
 import { getStorageUnit } from '@/utils/convert'
 import { calculateFileHash } from '@/utils/file-processing'
+import { parseDurationToSeconds } from '@/utils/config-form'
 import { buildSentRecord, isExpirationWithinLimit } from '@/utils/send-record'
 import { createSentRecordActions } from '@/utils/sent-record-actions'
 import { useSendSubmit } from './useSendSubmit'
@@ -32,7 +33,8 @@ export function useSendFlow() {
   const selectedFile = ref<File | null>(null)
   const selectedFiles = ref<File[]>([])
   const textContent = ref('')
-  const expirationMethod = ref(config.value.expire_style[0] || 'day')
+  // 默认有效期改为永久有效（若站点未开放永久有效，则回退到站点允许的第一种方式）
+  const expirationMethod = ref('forever')
   const expirationValue = ref('1')
   const uploadProgress = ref(0)
   const uploadedBytes = ref(0)
@@ -75,11 +77,22 @@ export function useSendFlow() {
     () => config.value.expire_style,
     (expire_style) => {
       if (expire_style.length > 0 && !expire_style.includes(expirationMethod.value)) {
-        expirationMethod.value = expire_style[0]
+        expirationMethod.value = expire_style.includes('forever') ? 'forever' : expire_style[0]
       }
     },
     { immediate: true }
   )
+  watch(expirationMethod, (method, previousMethod) => {
+    if (method === previousMethod) return
+    if (method === 'custom') {
+      // 自定义时长使用文本输入，避免残留纯数字被误当成秒数
+      if (/^\d+$/.test(expirationValue.value.trim())) {
+        expirationValue.value = ''
+      }
+    } else if (previousMethod === 'custom' && !/^\d+$/.test(expirationValue.value.trim())) {
+      expirationValue.value = '1'
+    }
+  })
   const notifyCopyResult = (message: string, type: 'success' | 'error') => {
     alertStore.showAlert(message, type)
   }
@@ -173,8 +186,15 @@ export function useSendFlow() {
     return isAllowed
   }
 
-  const checkExpirationTime = (method: string, value: string): boolean =>
-    isExpirationWithinLimit(method, value, config.value.max_save_seconds || 0)
+  const checkExpirationTime = (method: string, value: string): boolean => {
+    const maxSaveSeconds = config.value.max_save_seconds || 0
+    if (method === 'custom') {
+      const seconds = parseDurationToSeconds(value)
+      if (seconds === null) return false
+      return maxSaveSeconds <= 0 || seconds <= maxSaveSeconds
+    }
+    return isExpirationWithinLimit(method, value, maxSaveSeconds)
+  }
 
   const checkUpload = () => {
     if (!selectedFile.value) return false
@@ -286,6 +306,14 @@ export function useSendFlow() {
         return t('send.expiration.units.hours')
       case 'minute':
         return t('send.expiration.units.minutes')
+      case 'week':
+        return t('send.expiration.units.weeks')
+      case 'month':
+        return t('send.expiration.units.months')
+      case 'year':
+        return t('send.expiration.units.years')
+      case 'custom':
+        return t('send.expiration.units.custom')
       case 'count':
         return t('send.expiration.units.times')
       case 'forever':
@@ -327,13 +355,32 @@ export function useSendFlow() {
         return
       }
 
-      if (!checkExpirationTime(effectiveMethod, effectiveValue)) {
-        const maxDays = Math.floor(config.value.max_save_seconds / 86400)
-        alertStore.showAlert(t('send.messages.expirationTooLong', { days: maxDays }), 'error')
+      const trimmedExpiration = effectiveValue.trim()
+      let customSeconds: number | null = null
+      if (effectiveMethod === 'custom') {
+        customSeconds = parseDurationToSeconds(trimmedExpiration)
+        if (customSeconds === null) {
+          alertStore.showAlert(t('send.messages.invalidCustomExpiration'), 'error')
+          return
+        }
+        const maxSaveSeconds = config.value.max_save_seconds || 0
+        if (maxSaveSeconds > 0 && customSeconds > maxSaveSeconds) {
+          alertStore.showAlert(t('send.messages.expirationExceedsLimit'), 'error')
+          return
+        }
+      } else if (!checkExpirationTime(effectiveMethod, effectiveValue)) {
+        alertStore.showAlert(t('send.messages.expirationExceedsLimit'), 'error')
         return
       }
 
-      const expireValue = effectiveValue ? parseInt(effectiveValue) : 1
+      const expireValue =
+        effectiveMethod === 'custom'
+          ? (customSeconds as number)
+          : effectiveValue
+            ? parseInt(effectiveValue)
+            : 1
+      const recordExpirationValue =
+        effectiveMethod === 'custom' ? trimmedExpiration : effectiveValue
       let response
       if (sendType.value === 'file') {
         response = await submitFile({
@@ -366,7 +413,7 @@ export function useSendFlow() {
           selectedFile: selectedFile.value,
           selectedFiles: selectedFiles.value,
           expirationMethod: effectiveMethod,
-          expirationValue: effectiveValue,
+          expirationValue: recordExpirationValue,
           translate: t,
           getUnit
         })

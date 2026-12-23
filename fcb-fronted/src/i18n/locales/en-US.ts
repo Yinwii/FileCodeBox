@@ -261,15 +261,27 @@ export default {
         day: 'Days',
         hour: 'Hours',
         minute: 'Minutes',
+        week: 'Weeks',
+        month: 'Months',
+        year: 'Years',
         forever: 'Never Expire',
-        count: 'Download Count'
+        count: 'Download Count',
+        custom: 'Custom'
       },
       maxSaveTime: 'Max Retention Period',
+      saveTimeHelp: 'Never means no maximum retention limit; Custom accepts durations like 2w, 6mo, 45d, 1.5d (a month is 30 days, a year is 365 days).',
+      saveTimeCustomPlaceholder: 'e.g. 2w / 6mo / 45d',
+      saveTimeCustomInvalid: 'Invalid custom retention format. Try 2w, 6mo, or 45d.',
       timeUnits: {
         second: 'sec',
         minute: 'min',
         hour: 'hr',
-        day: 'day'
+        day: 'day',
+        week: 'week',
+        month: 'month',
+        year: 'year',
+        custom: 'Custom',
+        forever: 'Never'
       },
       guestUpload: 'Allow Guest Uploads',
       errorLimits: 'Access Protection',
@@ -407,13 +419,21 @@ export default {
       day: 'By Day',
       hour: 'By Hour',
       minute: 'By Minute',
+      week: 'By Week',
+      month: 'By Month',
+      year: 'By Year',
       forever: 'Forever',
       count: 'By Count',
+      custom: 'Custom',
       label: 'Expiration Time',
       placeholders: {
         days: 'Enter days',
         hours: 'Enter hours',
         minutes: 'Enter minutes',
+        weeks: 'Enter weeks',
+        months: 'Enter months',
+        years: 'Enter years',
+        custom: 'e.g. 3d / 2w / 6mo',
         count: 'Enter view count',
         forever: 'Forever',
         default: 'Enter value'
@@ -422,6 +442,10 @@ export default {
         days: 'days',
         hours: 'hours',
         minutes: 'minutes',
+        weeks: 'weeks',
+        months: 'months',
+        years: 'years',
+        custom: 'Custom',
         times: 'times',
         forever: 'Forever'
       }
@@ -430,14 +454,21 @@ export default {
       day: 'By Day',
       hour: 'By Hour',
       minute: 'By Minute',
+      week: 'By Week',
+      month: 'By Month',
+      year: 'By Year',
       forever: 'Forever',
-      count: 'By Count'
+      count: 'By Count',
+      custom: 'Custom'
     },
     messages: {
       selectFile: 'Please select a file to upload',
       enterText: 'Please enter text to send',
       enterExpirationValue: 'Please enter expiration value',
       expirationTooLong: 'Expiration time cannot exceed {days} days',
+      expirationExceedsLimit: 'Expiration time exceeds the maximum retention limit',
+      invalidCustomExpiration: 'Invalid custom expiration. Try 3d, 2w, or 6mo.',
+      expiresAfterCustom: 'Expires after {duration}',
       sendSuccess: 'File sent successfully! Retrieve code: {code}',
       initChunkUploadFailed: 'Failed to initialize chunk upload',
       chunkUploadFailed: 'Chunk {index} upload failed',
@@ -864,15 +895,27 @@ export default {
         day: 'Days',
         hour: 'Hours',
         minute: 'Minutes',
+        week: 'Weeks',
+        month: 'Months',
+        year: 'Years',
         forever: 'Never Expire',
-        count: 'Download Count'
+        count: 'Download Count',
+        custom: 'Custom'
       },
       maxSaveTime: 'Max Retention Period',
+      saveTimeHelp: 'Never means no maximum retention limit; Custom accepts durations like 2w, 6mo, 45d, 1.5d (a month is 30 days, a year is 365 days).',
+      saveTimeCustomPlaceholder: 'e.g. 2w / 6mo / 45d',
+      saveTimeCustomInvalid: 'Invalid custom retention format. Try 2w, 6mo, or 45d.',
       timeUnits: {
         second: 'sec',
         minute: 'min',
         hour: 'hr',
-        day: 'day'
+        day: 'day',
+        week: 'week',
+        month: 'month',
+        year: 'year',
+        custom: 'Custom',
+        forever: 'Never'
       },
       guestUpload: 'Allow Guest Uploads',
       errorLimits: 'Access Protection',
@@ -939,22 +982,38 @@ export default {
         day: 'Days',
         hour: 'Hours',
         minute: 'Minutes',
+        week: 'Weeks',
+        month: 'Months',
+        year: 'Years',
         forever: 'Never Expire',
-        count: 'Download Count'
+        count: 'Download Count',
+        custom: 'Custom'
       },
       expiration: {
         day: 'Days',
         hour: 'Hours',
         minute: 'Minutes',
+        week: 'Weeks',
+        month: 'Months',
+        year: 'Years',
         forever: 'Never Expire',
-        count: 'Download Count'
+        count: 'Download Count',
+        custom: 'Custom'
       },
       maxSaveTime: 'Max Retention Period',
+      saveTimeHelp: 'Never means no maximum retention limit; Custom accepts durations like 2w, 6mo, 45d, 1.5d (a month is 30 days, a year is 365 days).',
+      saveTimeCustomPlaceholder: 'e.g. 2w / 6mo / 45d',
+      saveTimeCustomInvalid: 'Invalid custom retention format. Try 2w, 6mo, or 45d.',
       timeUnits: {
         second: 'sec',
         minute: 'min',
         hour: 'hr',
-        day: 'day'
+        day: 'day',
+        week: 'week',
+        month: 'month',
+        year: 'year',
+        custom: 'Custom',
+        forever: 'Never'
       },
       guestUpload: 'Allow Guest Uploads',
       errorLimits: 'Access Protection',
@@ -1274,6 +1333,12 @@ export default {
         hours: 'hours',
         day: 'day',
         days: 'days',
+        week: 'week',
+        weeks: 'weeks',
+        month: 'month',
+        months: 'months',
+        year: 'year',
+        years: 'years',
         time: 'time',
         times: 'times'
       }

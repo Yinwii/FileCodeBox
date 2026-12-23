@@ -10,6 +10,7 @@ import {
   buildConfigSubmitPayload,
   bytesToFileSizeForm,
   fileSizeFormToBytes,
+  saveTimeFormToSeconds,
   secondsToSaveTimeForm,
   type FileSizeUnit,
   type SaveTimeUnit
@@ -47,8 +48,9 @@ export function useSystemConfig() {
   const guestUploadSizeUnit = ref<FileSizeUnit>('KB')
   const adminUploadSize = ref(0)
   const adminUploadSizeUnit = ref<FileSizeUnit>('KB')
-  const saveTime = ref(1)
-  const saveTimeUnit = ref<SaveTimeUnit>('天')
+  const saveTime = ref(0)
+  const saveTimeUnit = ref<SaveTimeUnit>('永久')
+  const saveTimeCustom = ref('')
   const adminSessionDays = ref(30)
 
   const isLoading = computed(() => isRefreshing.value || isSaving.value)
@@ -57,7 +59,7 @@ export function useSystemConfig() {
     const payload: Partial<ConfigState> = buildConfigSubmitPayload(
       config.value,
       { value: fileSize.value, unit: sizeUnit.value },
-      { value: saveTime.value, unit: saveTimeUnit.value }
+      { value: saveTime.value, unit: saveTimeUnit.value, customText: saveTimeCustom.value }
     )
     payload.admin_session_expire = Math.round(adminSessionDays.value * SECONDS_PER_DAY)
     payload.storage_limit =
@@ -217,6 +219,7 @@ export function useSystemConfig() {
     const saveTimeForm = secondsToSaveTimeForm(nextConfig.max_save_seconds)
     saveTime.value = saveTimeForm.value
     saveTimeUnit.value = saveTimeForm.unit
+    saveTimeCustom.value = ''
     adminSessionDays.value = Math.max(
       1,
       Math.round(nextConfig.admin_session_expire / SECONDS_PER_DAY)
@@ -233,6 +236,16 @@ export function useSystemConfig() {
 
   const submitConfig = () => {
     if (!isDirty.value || isSaving.value) {
+      return Promise.resolve(false)
+    }
+
+    const maxSaveSeconds = saveTimeFormToSeconds(
+      saveTime.value,
+      saveTimeUnit.value,
+      saveTimeCustom.value
+    )
+    if (!Number.isFinite(maxSaveSeconds) || maxSaveSeconds < 0) {
+      alertStore.showAlert(t('manage.settings.saveTimeCustomInvalid'), 'error')
       return Promise.resolve(false)
     }
 
@@ -280,6 +293,7 @@ export function useSystemConfig() {
     adminUploadSizeUnit,
     saveTime,
     saveTimeUnit,
+    saveTimeCustom,
     adminSessionDays,
 
     // 计算属性

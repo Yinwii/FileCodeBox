@@ -90,7 +90,7 @@ def _tool_definitions() -> list[dict]:
                 "properties": {
                     "text": {"type": "string", "description": "要分享的文本"},
                     "expire_value": {"type": "integer", "minimum": 1, "default": 1},
-                    "expire_style": {"type": "string", "enum": ["day", "hour", "minute", "forever", "count"], "default": "day"},
+                    "expire_style": {"type": "string", "enum": ["day", "hour", "minute", "week", "month", "year", "custom", "forever", "count"], "default": "day"},
                 },
                 "required": ["text"],
             },
@@ -105,7 +105,7 @@ def _tool_definitions() -> list[dict]:
                     "content_base64": {"type": "string", "description": "文件内容的标准 Base64 编码"},
                     "content_type": {"type": "string", "default": "application/octet-stream"},
                     "expire_value": {"type": "integer", "minimum": 1, "default": 1},
-                    "expire_style": {"type": "string", "enum": ["day", "hour", "minute", "forever", "count"], "default": "day"},
+                    "expire_style": {"type": "string", "enum": ["day", "hour", "minute", "week", "month", "year", "custom", "forever", "count"], "default": "day"},
                 },
                 "required": ["filename", "content_base64"],
             },

@@ -10,6 +10,7 @@ from fastapi import HTTPException
 from core.settings import (
     ADMIN_SESSION_EXPIRE_MAX,
     ADMIN_SESSION_EXPIRE_MIN,
+    VALID_EXPIRE_STYLES,
     settings,
 )
 from apps.base.config import refresh_settings
@@ -132,6 +133,29 @@ class ConfigService:
                     status_code=400,
                     detail=f"{role_key} 不能小于 0",
                 )
+
+        if int(next_config.get("max_save_seconds", 0)) < 0:
+            raise HTTPException(
+                status_code=400,
+                detail="max_save_seconds 不能小于 0",
+            )
+        expire_style = next_config.get("expire_style")
+        if not isinstance(expire_style, list) or not expire_style:
+            raise HTTPException(
+                status_code=400,
+                detail="expire_style 至少需要选择一种过期方式",
+            )
+        normalized_expire_styles: list[str] = []
+        for style in expire_style:
+            style_value = str(style)
+            if style_value not in VALID_EXPIRE_STYLES:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"expire_style 包含不支持的过期方式: {style_value}",
+                )
+            if style_value not in normalized_expire_styles:
+                normalized_expire_styles.append(style_value)
+        next_config["expire_style"] = normalized_expire_styles
 
         if next_config.get("default_theme_skin") not in ("default", "clone"):
             raise HTTPException(

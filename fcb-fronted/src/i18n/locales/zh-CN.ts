@@ -258,15 +258,27 @@ export default {
         day: '按天数',
         hour: '按小时',
         minute: '按分钟',
+        week: '按周',
+        month: '按月',
+        year: '按年',
         forever: '永久有效',
-        count: '按下载次数'
+        count: '按下载次数',
+        custom: '自定义时长'
       },
       maxSaveTime: '文件最长保存时间',
+      saveTimeHelp: '永久表示不限制最长保存时间；自定义支持如 2周、6个月、45天、1.5天（月按 30 天、年按 365 天计）。',
+      saveTimeCustomPlaceholder: '如 2周 / 6个月 / 45天',
+      saveTimeCustomInvalid: '自定义最长保存时间格式不正确，请输入如 2周、6个月、45天',
       timeUnits: {
         second: '秒',
         minute: '分钟',
         hour: '小时',
-        day: '天'
+        day: '天',
+        week: '周',
+        month: '月',
+        year: '年',
+        custom: '自定义',
+        forever: '永久'
       },
       guestUpload: '允许游客上传',
       errorLimits: '访问保护',
@@ -440,6 +452,10 @@ export default {
         days: '输入天数',
         hours: '输入小时数',
         minutes: '输入分钟数',
+        weeks: '输入周数',
+        months: '输入月数',
+        years: '输入年数',
+        custom: '如 3天 / 2周 / 6个月',
         count: '输入查看次数',
         forever: '永久',
         default: '输入值'
@@ -448,6 +464,10 @@ export default {
         days: '天',
         hours: '小时',
         minutes: '分钟',
+        weeks: '周',
+        months: '月',
+        years: '年',
+        custom: '自定义',
         times: '次',
         forever: '永久'
       }
@@ -456,14 +476,21 @@ export default {
       day: '按天',
       hour: '按小时',
       minute: '按分钟',
+      week: '按周',
+      month: '按月',
+      year: '按年',
       forever: '永久',
-      count: '按次数'
+      count: '按次数',
+      custom: '自定义时长'
     },
     messages: {
       selectFile: '请选择要上传的文件',
       enterText: '请输入要发送的文本',
       enterExpirationValue: '请输入过期值',
       expirationTooLong: '过期时间不能超过{days}天',
+      expirationExceedsLimit: '过期时间超过最长保存时间限制',
+      invalidCustomExpiration: '自定义过期时间格式不正确，请输入如 3天、2周、6个月',
+      expiresAfterCustom: '{duration}后过期',
       sendSuccess: '文件发送成功！取件码：{code}',
       initChunkUploadFailed: '初始化切片上传失败',
       chunkUploadFailed: '切片 {index} 上传失败',
@@ -880,10 +907,17 @@ export default {
         day: '按天数',
         hour: '按小时',
         minute: '按分钟',
+        week: '按周',
+        month: '按月',
+        year: '按年',
         forever: '永久有效',
-        count: '按下载次数'
+        count: '按下载次数',
+        custom: '自定义时长'
       },
       maxSaveTime: '文件最长保存时间',
+      saveTimeHelp: '永久表示不限制最长保存时间；自定义支持如 2周、6个月、45天、1.5天（月按 30 天、年按 365 天计）。',
+      saveTimeCustomPlaceholder: '如 2周 / 6个月 / 45天',
+      saveTimeCustomInvalid: '自定义最长保存时间格式不正确，请输入如 2周、6个月、45天',
       s3AccessKeyId: 'Access Key ID',
       s3SecretAccessKey: 'Secret Access Key',
       s3BucketName: '存储桶名称',
@@ -1024,22 +1058,38 @@ export default {
         day: '按天数',
         hour: '按小时',
         minute: '按分钟',
+        week: '按周',
+        month: '按月',
+        year: '按年',
         forever: '永久有效',
-        count: '按下载次数'
+        count: '按下载次数',
+        custom: '自定义时长'
       },
       expiration: {
         day: '按天数',
         hour: '按小时',
         minute: '按分钟',
+        week: '按周',
+        month: '按月',
+        year: '按年',
         forever: '永久有效',
-        count: '按下载次数'
+        count: '按下载次数',
+        custom: '自定义时长'
       },
       maxSaveTime: '文件最长保存时间',
+      saveTimeHelp: '永久表示不限制最长保存时间；自定义支持如 2周、6个月、45天、1.5天（月按 30 天、年按 365 天计）。',
+      saveTimeCustomPlaceholder: '如 2周 / 6个月 / 45天',
+      saveTimeCustomInvalid: '自定义最长保存时间格式不正确，请输入如 2周、6个月、45天',
       timeUnits: {
         second: '秒',
         minute: '分钟',
         hour: '小时',
-        day: '天'
+        day: '天',
+        week: '周',
+        month: '月',
+        year: '年',
+        custom: '自定义',
+        forever: '永久'
       },
       guestUpload: '允许游客上传',
       errorLimits: '访问保护',
@@ -1289,6 +1339,12 @@ export default {
         hours: '小时',
         day: '天',
         days: '天',
+        week: '周',
+        weeks: '周',
+        month: '个月',
+        months: '个月',
+        year: '年',
+        years: '年',
         time: '次',
         times: '次'
       }

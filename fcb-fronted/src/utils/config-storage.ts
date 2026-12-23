@@ -35,7 +35,7 @@ export const DEFAULT_PUBLIC_CONFIG: PublicConfig = {
   guest_upload_size: 0,
   admin_upload_size: 0,
   allowed_file_types: ['*'],
-  expire_style: ['day'],
+  expire_style: ['day', 'hour', 'minute', 'week', 'month', 'year', 'forever', 'count', 'custom'],
   code_generate_type: 'secret',
   open_upload: 1,
   max_save_seconds: 0,
