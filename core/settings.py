@@ -3,6 +3,7 @@ from typing import Any
 # @Author  : Lan
 # @File    : settings.py
 # @Software: PyCharm
+import os
 from pathlib import Path
 
 ADMIN_SESSION_EXPIRE_DEFAULT = 30 * 24 * 60 * 60
@@ -83,6 +84,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "server_workers": 1,
     "server_host": "0.0.0.0",
     "server_port": 12345,
+    "base_path": os.environ.get("BASE_PATH", "").strip().strip("/"),
     "show_admin_addr": 0,
     "robots_text": "User-agent: *\nDisallow: /",
     "trusted_proxies": [],

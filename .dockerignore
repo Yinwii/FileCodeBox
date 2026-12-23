@@ -27,9 +27,9 @@ htmlcov/
 .DS_Store
 ._*
 
-# Frontend source (will be built from GitHub)
+# Frontend source (2024 dual-skin build is committed under themes/2024)
 fcb-fronted/
-themes/
+themes/2023/
 
 # Test files
 test_*.py

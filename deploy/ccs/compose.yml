@@ -1,0 +1,37 @@
+services:
+  filecodebox:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      args:
+        FRONTEND_2023_REF: main
+    image: filecodebox-ccs:dual-theme
+    container_name: filecodebox
+    restart: unless-stopped
+    volumes:
+      - fcb-data:/app/data
+    networks:
+      - plane-app_default
+    environment:
+      APP_ENV: production
+      HOST: 0.0.0.0
+      PORT: 12345
+      BASE_PATH: /filebox
+      WORKERS: 1
+      LOG_LEVEL: warning
+      ACCESS_LOG: "false"
+      FORWARDED_ALLOW_IPS: "*"
+      TIMEOUT_KEEP_ALIVE: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  plane-app_default:
+    external: true
+
+volumes:
+  fcb-data:
+    external: false

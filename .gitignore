@@ -148,6 +148,8 @@ cython_debug/
 .vscode
 .DS_Store
 .html
+!themes/2024/**/*.html
+!fcb-fronted/**/*.html
 data/.env
 
 # Ignore node_modules
@@ -157,5 +159,5 @@ docs/.vitepress/cache/
 AGENTS.md
 
 dist/
-# Frontend themes (built from GitHub during Docker build)
-themes/
+# Frontend themes (2024 dual-skin build is committed; 2023 is built during Docker build)
+themes/2023/

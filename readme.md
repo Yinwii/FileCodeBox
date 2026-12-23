@@ -71,7 +71,29 @@ FileCodeBox 支持 **MCP Streamable HTTP**，可从兼容的 AI 客户端创建�
 
 <div align="center">
 
-`FastAPI`　`Vue 3`　`SQLite`　`Docker`　`S3`　`WebDAV`　`Dark Mode`
+`FastAPI`　`Vue 3`　`SQLite`　`Docker`　`S3`　`WebDAV`　`Dark Mode`　`双主题皮肤`
+
+### 本 Fork 新增：默认 / 文件快递柜双主题
+
+2024 主题内置两套可即时切换的皮肤，默认皮肤保持上游样式不变：
+
+- **默认主题**：上游简洁现代风格
+- **文件快递柜**：奶油纸张背景、粗描边、粉色/黄色/薄荷色功能卡、寄件/取件分段导航、取件码格与上传区重绘
+- 两套皮肤均支持浅色 / 深色 / 跟随系统，选择保存在浏览器本地
+- 主题构建产物随仓库提交在 `themes/2024`，Docker 构建不再临时拉取前端仓库，Fork 可独立复现
+- 2024 前端源码已收纳在 `fcb-fronted/`，使用锁定版本的 `pnpm@9.15.9` 构建
+
+前端构建：
+
+```bash
+# 根路径部署
+sh scripts/build-frontend.sh root
+
+# CCS /filebox/ 子路径部署
+sh scripts/build-frontend.sh ccs
+```
+
+CCS 部署说明见 [`deploy/ccs/README.md`](./deploy/ccs/README.md)。
 
 </div>
 
@@ -81,7 +103,7 @@ FileCodeBox 支持 **MCP Streamable HTTP**，可从兼容的 AI 客户端创建�
 - [存储配置](https://fcb-docs.aiuo.net/guide/storage) · 本地与对象存储
 - [安全设置](https://fcb-docs.aiuo.net/guide/security) · 限流、会话与访问保护
 - [API 文档](https://fcb-docs.aiuo.net/api/) · 上传、取件与管理接口
-- [前端源码](https://github.com/vastsa/FileCodeBoxFronted) · 当前 2024 主题
+- [前端源码](./fcb-fronted) · 当前 2024 主题（已包含双皮肤改动）
 
 ## 参与项目
 

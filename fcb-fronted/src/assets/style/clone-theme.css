@@ -1,0 +1,325 @@
+/* 文件快递柜主题：保留 FileCodeBox 全部功能，只替换视觉皮肤。 */
+html.theme-clone {
+  --color-page: 255 251 240;
+  --color-surface: 255 253 247;
+  --color-surface-raised: 255 253 247;
+  --color-surface-muted: 255 243 207;
+  --color-surface-input: 255 255 255;
+  --color-text: 24 24 24;
+  --color-text-strong: 24 24 24;
+  --color-text-muted: 95 88 77;
+  --color-text-subtle: 125 116 101;
+  --color-border: 24 24 24;
+  --color-border-strong: 24 24 24;
+  --color-accent: 255 143 177;
+  --color-accent-contrast: 24 24 24;
+  --color-danger: 190 30 45;
+  --color-warning: 161 98 7;
+  --color-success: 22 101 52;
+  --color-overlay: 24 24 24;
+  --surface-glass: rgb(255 253 247 / 0.96);
+  --surface-glass-strong: rgb(255 253 247 / 0.99);
+  --border-glass: rgb(24 24 24 / 0.95);
+  --shadow-color: 24 24 24;
+  --shadow-panel: 6px 6px 0 #181818;
+  --shadow-sidebar: 5px 0 0 #181818;
+  --color-focus-ring: 255 143 177;
+  color-scheme: light;
+}
+
+html.theme-clone.dark {
+  --color-page: 31 27 22;
+  --color-surface: 42 37 31;
+  --color-surface-raised: 50 44 37;
+  --color-surface-muted: 61 52 42;
+  --color-surface-input: 31 27 22;
+  --color-text: 255 248 231;
+  --color-text-strong: 255 248 231;
+  --color-text-muted: 214 201 180;
+  --color-text-subtle: 174 160 138;
+  --color-border: 255 248 231;
+  --color-border-strong: 255 248 231;
+  --color-accent: 255 143 177;
+  --color-accent-contrast: 24 24 24;
+  --color-danger: 255 157 167;
+  --color-warning: 255 214 112;
+  --color-success: 134 239 172;
+  --color-overlay: 0 0 0;
+  --surface-glass: rgb(42 37 31 / 0.97);
+  --surface-glass-strong: rgb(50 44 37 / 0.99);
+  --border-glass: rgb(255 248 231 / 0.9);
+  --shadow-color: 0 0 0;
+  --shadow-panel: 6px 6px 0 #000;
+  --shadow-sidebar: 5px 0 0 #000;
+  --color-focus-ring: 255 143 177;
+  color-scheme: dark;
+}
+
+html.theme-clone body {
+  background-color: rgb(var(--color-page));
+  background-image: radial-gradient(rgb(24 24 24 / 0.1) 0.8px, transparent 0.8px);
+  background-size: 18px 18px;
+}
+
+html.theme-clone.dark body {
+  background-image: radial-gradient(rgb(255 248 231 / 0.09) 0.8px, transparent 0.8px);
+}
+
+html.theme-clone .app-container,
+html.theme-clone .skin-clone {
+  background-color: transparent;
+  color: rgb(var(--color-text));
+}
+
+html.theme-clone .skin-clone .min-h-screen {
+  background-color: transparent !important;
+}
+
+/* 左上角品牌 */
+html.theme-clone .clone-corner-brand {
+  position: fixed;
+  top: 1.15rem;
+  left: 1.25rem;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #181818;
+}
+
+html.theme-clone .clone-corner-brand span {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  border: 2px solid #181818;
+  border-radius: 0.65rem;
+  background: #ffd966;
+  box-shadow: 3px 3px 0 #181818;
+  font-size: 0.9rem;
+  font-weight: 950;
+  transform: rotate(-3deg);
+}
+
+html.theme-clone .clone-corner-brand b {
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+/* 主面板与通用卡片 */
+html.theme-clone .theme-panel,
+html.theme-clone .theme-surface,
+html.theme-clone .theme-surface-strong,
+html.theme-clone [class*='rounded-[2rem]'],
+html.theme-clone [class*='rounded-[2.5rem]'] {
+  border: 2.5px solid rgb(var(--color-border)) !important;
+  background: var(--surface-glass-strong) !important;
+  box-shadow: var(--shadow-panel) !important;
+  backdrop-filter: none !important;
+}
+
+html.theme-clone .skin-clone .max-w-md {
+  max-width: 36rem;
+}
+
+/* 标题与说明 */
+html.theme-clone .skin-clone :is(h1, h2, h3, h4) {
+  color: rgb(var(--color-text-strong));
+  letter-spacing: -0.035em;
+}
+
+html.theme-clone .skin-clone p,
+html.theme-clone .skin-clone small,
+html.theme-clone .skin-clone label,
+html.theme-clone .skin-clone legend {
+  color: rgb(var(--color-text-muted));
+}
+
+/* 输入框、文本域与下拉 */
+html.theme-clone .skin-clone :is(input, textarea, select) {
+  border: 2px solid rgb(var(--color-border)) !important;
+  background-color: rgb(var(--color-surface-input)) !important;
+  color: rgb(var(--color-text-strong)) !important;
+  box-shadow: 3px 3px 0 rgb(var(--shadow-color) / 0.9) !important;
+}
+
+html.theme-clone .skin-clone :is(input, textarea, select):focus {
+  outline: 3px solid rgb(var(--color-accent) / 0.55);
+  outline-offset: 2px;
+}
+
+/* 取件码格子 */
+html.theme-clone .skin-clone input[autocomplete='one-time-code'] {
+  border: 2.5px solid #181818 !important;
+  border-radius: 0.9rem !important;
+  background: #ffe89a !important;
+  box-shadow: 4px 4px 0 #181818 !important;
+  color: #181818 !important;
+  font-weight: 950 !important;
+}
+
+/* 上传拖拽区 */
+html.theme-clone .skin-clone [role='button'][class*='border-dashed'] {
+  border: 2.5px dashed #181818 !important;
+  border-radius: 1.25rem !important;
+  background: #fff7db !important;
+  box-shadow: 4px 4px 0 #181818 !important;
+  color: #181818 !important;
+}
+
+html.theme-clone .skin-clone [role='button'][class*='border-dashed']:hover {
+  background: #ffefbe !important;
+  transform: translateY(-2px);
+}
+
+/* 分段选择器 */
+html.theme-clone .skin-clone .grid.grid-cols-2.rounded-2xl {
+  border: 2.5px solid #181818 !important;
+  background: #fff3cf !important;
+  box-shadow: 3px 3px 0 #181818 !important;
+}
+
+html.theme-clone .skin-clone .grid.grid-cols-2.rounded-2xl button[class*='bg-white'] {
+  border: 2px solid #181818;
+  background: #ff9fbd !important;
+  color: #181818 !important;
+  box-shadow: 2px 2px 0 #181818;
+}
+
+/* 主按钮 */
+html.theme-clone .skin-clone .theme-brand,
+html.theme-clone .skin-clone button[class*='bg-zinc-800'],
+html.theme-clone .skin-clone button[class*='bg-zinc-200'],
+html.theme-clone .skin-clone button[type='submit']:not([disabled]) {
+  border: 2.5px solid #181818 !important;
+  background: #ff8fb1 !important;
+  box-shadow: 4px 4px 0 #181818 !important;
+  color: #181818 !important;
+  font-weight: 850 !important;
+}
+
+html.theme-clone .skin-clone button[type='submit']:not([disabled]):hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #181818 !important;
+}
+
+html.theme-clone .skin-clone button[type='submit']:not([disabled]):active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #181818 !important;
+}
+
+html.theme-clone .skin-clone button[disabled] {
+  opacity: 0.5;
+  box-shadow: none !important;
+}
+
+/* 键盘与工具按钮 */
+html.theme-clone .skin-clone .theme-control,
+html.theme-clone .skin-clone fieldset button {
+  border: 2px solid #181818 !important;
+  background: #fff4b8 !important;
+  box-shadow: 2px 2px 0 #181818 !important;
+  color: #181818 !important;
+  font-weight: 800;
+}
+
+html.theme-clone .skin-clone .theme-icon-button {
+  color: #181818 !important;
+}
+
+/* 底部链接栏 */
+html.theme-clone .skin-clone [class*='border-t'] {
+  border-color: #181818 !important;
+  background: #fff3cf !important;
+}
+
+/* 管理端导航、表格与状态 */
+html.theme-clone .theme-nav-item-active {
+  border: 2px solid #181818 !important;
+  background: #ff9fbd !important;
+  box-shadow: 3px 3px 0 #181818;
+  color: #181818 !important;
+}
+
+html.theme-clone .theme-divider {
+  border-color: rgb(var(--color-border) / 0.22) !important;
+}
+
+html.theme-clone .skin-clone table {
+  border: 2px solid rgb(var(--color-border));
+}
+
+html.theme-clone .skin-clone th {
+  background: #ffe8a3 !important;
+  color: #181818 !important;
+}
+
+html.theme-clone.dark .skin-clone th {
+  background: #6b5528 !important;
+  color: #fff8e7 !important;
+}
+
+html.theme-clone .skin-clone tr:hover td {
+  background: rgb(var(--color-accent) / 0.1) !important;
+}
+
+/* 主题菜单 */
+html.theme-clone [data-theme-control] .theme-switcher-trigger {
+  border: 2px solid #181818 !important;
+  background: #fff3cf !important;
+  box-shadow: 3px 3px 0 #181818 !important;
+  color: #181818 !important;
+}
+
+html.theme-clone [data-theme-control] .theme-switcher-menu {
+  border: 2.5px solid #181818 !important;
+  background: #fffdf7 !important;
+  box-shadow: 5px 5px 0 #181818 !important;
+  color: #181818 !important;
+}
+
+html.theme-clone.dark [data-theme-control] .theme-switcher-trigger,
+html.theme-clone.dark [data-theme-control] .theme-switcher-menu {
+  border-color: #fff8e7 !important;
+  background: #2a251f !important;
+  box-shadow: 4px 4px 0 #000 !important;
+  color: #fff8e7 !important;
+}
+
+/* 可访问性与动效 */
+html.theme-clone .skin-clone :focus-visible {
+  outline: 3px solid #ff8fb1;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  html.theme-clone .clone-corner-brand {
+    top: 0.8rem;
+    left: 0.85rem;
+  }
+
+  html.theme-clone .clone-corner-brand b {
+    display: none;
+  }
+
+  html.theme-clone .skin-clone .max-w-md {
+    max-width: 100%;
+  }
+
+  html.theme-clone .theme-panel,
+  html.theme-clone [class*='rounded-[2rem]'],
+  html.theme-clone [class*='rounded-[2.5rem]'] {
+    box-shadow: 4px 4px 0 #181818 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-clone .skin-clone *,
+  html.theme-clone [data-theme-control] * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

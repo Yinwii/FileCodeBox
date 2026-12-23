@@ -25,6 +25,11 @@ EXPIRE_STYLE_OPTIONS = [
 ]
 
 
+def prefixed_path(path: str) -> str:
+    base = str(settings.base_path or "").strip().strip("/")
+    return f"/{base}{path}" if base else path
+
+
 def normalize_public_flag(value) -> int:
     if isinstance(value, str):
         return int(value.strip().lower() in {"1", "true", "on", "yes"})
@@ -53,9 +58,9 @@ def build_public_meta() -> dict:
     return {
         "version": APP_VERSION,
         "api": {
-            "legacy_config": "/",
-            "public_config": "/api/v1/config",
-            "health": "/health",
+            "legacy_config": prefixed_path("/"),
+            "public_config": prefixed_path("/api/v1/config"),
+            "health": prefixed_path("/health"),
         },
         "features": {
             "chunk_upload": bool(settings.enable_chunk),
@@ -252,6 +257,7 @@ def build_setup_page(error: str = "", form: dict | None = None) -> str:
     error_block = (
         f'<div class="alert" role="alert">{escaped_error}</div>' if escaped_error else ""
     )
+    setup_action = prefixed_path("/setup")
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -520,7 +526,7 @@ def build_setup_page(error: str = "", form: dict | None = None) -> str:
       </div>
       <span class="badge">首次配置向导</span>
     </div>
-    <form method="post" action="/setup" autocomplete="off">
+    <form method="post" action="{setup_action}" autocomplete="off">
       {error_block}
       <div class="panel-grid">
         <section class="panel">
@@ -610,12 +616,13 @@ def build_setup_page(error: str = "", form: dict | None = None) -> str:
 
 
 def build_setup_success_page() -> str:
+    admin_url = prefixed_path("/#/admin")
     return """<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="2;url=/#/admin">
+  <meta http-equiv="refresh" content="2;url=__ADMIN_URL__">
   <title>初始化完成</title>
   <style>
     body {
@@ -657,10 +664,10 @@ def build_setup_success_page() -> str:
   <main>
     <h1>初始化完成</h1>
     <p>管理员密码已设置，请使用刚才的密码登录后台。</p>
-    <a href="/#/admin">进入后台</a>
+    <a href="__ADMIN_URL__">进入后台</a>
   </main>
 </body>
-</html>"""
+</html>""".replace("__ADMIN_URL__", admin_url)
 
 def setup_response(content: str, status_code: int = 200) -> HTMLResponse:
     return HTMLResponse(
