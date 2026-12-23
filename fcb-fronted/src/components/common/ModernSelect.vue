@@ -49,12 +49,12 @@
             :class="[
               isSelected(option)
                 ? isDarkMode
-                  ? 'bg-zinc-700/70 font-medium text-white'
+                  ? 'bg-zinc-700/80 font-medium text-white'
                   : 'bg-zinc-100 font-medium text-zinc-950'
                 : activeIndex === index
                   ? isDarkMode
-                    ? 'bg-zinc-800 text-zinc-100'
-                    : 'bg-zinc-50 text-zinc-900'
+                    ? 'bg-zinc-600/70 text-zinc-50'
+                    : 'bg-zinc-200/80 text-zinc-950'
                   : isDarkMode
                     ? 'text-zinc-300'
                     : 'text-zinc-700'
