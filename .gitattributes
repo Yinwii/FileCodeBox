@@ -5,4 +5,5 @@
 # 部署脚本换行符：sh 必须 LF，bat 必须 CRLF
 deploy.sh text eol=lf
 scripts/*.sh text eol=lf
+deploy/*/*.sh text eol=lf
 deploy.bat text eol=crlf

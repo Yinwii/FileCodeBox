@@ -122,6 +122,7 @@ FileCodeBox 支持 **MCP Streamable HTTP**，可从兼容的 AI 客户端创建�
 | **手动 Python 运行** | 本机调试 / 无 Docker 环境 | `pip install -r requirements.txt` 后执行 `python main.py` |
 | **GitHub Actions 镜像** | 发布多架构镜像 | `.github/workflows/docker-image.yml` 在推送分支/标签时构建 `linux/amd64,linux/arm64` 镜像并推送到 Docker Hub |
 | **CCS 生产部署** | 当前线上 `http://192.3.179.10/filebox/` | `sh scripts/build-frontend.sh ccs` 构建前端后，按 `deploy/ccs/README.md` 同步并用 `deploy/ccs/compose.yml` 启动，反向代理由现有 Caddy 负责，不在一键脚本内改动 |
+| **BW25 生产部署** | 线上 `http://152.53.86.5:48345/` | 按 `deploy/bw25/README.md` 从 GitHub 克隆后用 `deploy/bw25/compose.yml` 构建启动；`deploy/bw25/update.sh` + cron 每 5 分钟同步 GitHub `master` 并有变更时自动重建部署 |
 
 一键脚本常用命令（Windows 将 `sh deploy.sh` 换成 `deploy.bat`）：
 
@@ -149,6 +150,13 @@ sh scripts/build-frontend.sh root
 # CCS /filebox/ 子路径部署
 sh scripts/build-frontend.sh ccs
 ```
+
+### BW25 部署与自动同步
+
+- 线上前台：`http://152.53.86.5:48345/`；后台：`http://152.53.86.5:48345/#/admin`。
+- 仓库提交的 `themes/2024` 为根路径构建产物（`sh scripts/build-frontend.sh root`）；CCS 子路径部署前需在本地重新执行 `sh scripts/build-frontend.sh ccs` 后同步。
+- BW25 部署目录 `/root/data/docker/FileCodeBox`，数据卷 `filecodebox-data`；脚本说明与验证命令见 [`deploy/bw25/README.md`](./deploy/bw25/README.md)。
+- 更新流程：本地提交并 `git push origin master` 后，BW25 的 cron 任务会运行 `deploy/bw25/update.sh` 拉取 GitHub `master` 并自动重建重启；也可手动立即执行同一脚本。
 
 ### CCS 部署与账号说明
 
