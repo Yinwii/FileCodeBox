@@ -69,7 +69,7 @@
             </button>
           </div>
 
-          <form v-else @submit.prevent="handleSubmit" class="space-y-6 sm:space-y-8">
+          <form v-else @submit.prevent="handleSubmit()" class="space-y-6 sm:space-y-8">
             <SendTypeSelector :selected-type="sendType" @update:selected-type="sendType = $event" />
 
             <transition name="fade" mode="out-in">

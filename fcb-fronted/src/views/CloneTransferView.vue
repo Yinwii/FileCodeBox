@@ -143,22 +143,51 @@
               v-model="textContent"
               class="clone-textarea"
               rows="6"
-              placeholder="把要传的文字粘贴到这里，对方凭取件码即可查看或下载。"
+              placeholder="把要传的文字粘贴到这里。勾选高强度加密后，文字会在浏览器里加密再上传。"
             ></textarea>
 
             <div class="clone-opts">
               <span>
                 有效期
-                <select v-model="expirationCombined" aria-label="有效期">
+                <select v-if="!burnAfterRead" v-model="expirationCombined" aria-label="有效期">
                   <option v-for="option in expirationChoices" :key="option.value" :value="option.value">
                     {{ option.label }}
                   </option>
                 </select>
+                <b v-else class="clone-exp-burn">取后即焚 · 1 次</b>
               </span>
               <button type="button" class="clone-records-link" @click="toggleSendDrawer">
                 {{ t('send.sendRecords') }}
               </button>
             </div>
+
+            <div class="clone-checks">
+              <label class="clone-check" title="密钥只放在取件链接里，服务器只存密文，必须用完整链接取件">
+                <input v-model="strongEncrypt" type="checkbox" :disabled="isSubmitting" />
+                <span class="clone-check-box" aria-hidden="true"></span>
+                <span class="clone-check-label">
+                  高强度加密
+                  <small>密钥只放在链接里，服务器只存密文</small>
+                </span>
+              </label>
+              <label
+                class="clone-check"
+                :class="{ disabled: !burnAvailable }"
+                :title="burnAvailable ? '对方取回一次后立即销毁，只能取这一次' : '当前站点未启用次数型有效期'"
+              >
+                <input
+                  v-model="burnAfterRead"
+                  type="checkbox"
+                  :disabled="isSubmitting || !burnAvailable"
+                />
+                <span class="clone-check-box" aria-hidden="true"></span>
+                <span class="clone-check-label">
+                  阅后即焚
+                  <small>取回一次后立即销毁，不留副本</small>
+                </span>
+              </label>
+            </div>
+            <p v-if="sendOptionHint" class="clone-send-hint">{{ sendOptionHint }}</p>
 
             <div class="clone-cta-row">
               <button
@@ -188,37 +217,83 @@
                   <circle cx="12" cy="12" r="10" stroke-width="2" />
                   <path d="M8 12.5l2.6 2.6L16 9.5" />
                 </svg>
-                <span>寄件成功，把取件码发给对方</span>
+                <span>{{
+                  sentEncrypted
+                    ? '寄件成功，请把完整链接发给对方（高强度加密）'
+                    : '寄件成功，把取件码发给对方'
+                }}</span>
               </div>
 
-              <div class="clone-code-cells">
-                <span v-for="(char, index) in sendResult.retrieveCode.split('')" :key="index">
-                  {{ char }}
-                </span>
-              </div>
-              <div class="clone-code-label">取 件 码</div>
+              <template v-if="!sentEncrypted">
+                <div class="clone-code-cells">
+                  <button
+                    v-for="(char, index) in sendResult.retrieveCode.split('')"
+                    :key="index"
+                    type="button"
+                    class="clone-code-cell"
+                    :title="`点击复制取件码 ${sendResult.retrieveCode}`"
+                    :aria-label="`复制取件码 ${sendResult.retrieveCode}`"
+                    @click="copySentRecordCode(sendResult)"
+                  >
+                    {{ char }}
+                  </button>
+                </div>
+                <div class="clone-code-label">取 件 码 · 点 击 可 复 制</div>
+              </template>
 
               <div class="clone-field">
                 <input :value="sendResultLink" readonly aria-label="取件链接" @focus="selectInput" />
-                <button type="button" @click="copySentRecordLink(sendResult)">复制链接</button>
+                <button type="button" @click="copyResultLink(sendResult)">复制链接</button>
               </div>
 
               <p class="clone-note">
-                有效期：{{ sendResult.expiration }}；对方点开链接就能直接下载，也可以只凭取件码在「取件」里输码取件。
+                有效期：{{ sendResult.expiration }}；
+                <template v-if="sentEncrypted">
+                  对方必须点开完整链接取件，只凭取件码解不开。
+                </template>
+                <template v-else>
+                  对方点开链接就能直接下载，也可以只凭取件码在「取件」里输码取件。
+                </template>
               </p>
-              <p class="clone-note">取件码就是钥匙，别发到公开场合。</p>
+              <p class="clone-note">
+                {{
+                  sentEncrypted
+                    ? '已开启高强度加密：密钥仅保存在完整链接中，服务器无法解密。'
+                    : sentBurn
+                      ? '阅后即焚：取回后这件就会销毁，只能取这一次。'
+                      : '取件码就是钥匙，别发到公开场合。'
+                }}
+              </p>
 
               <div class="clone-result-extras">
                 <div class="clone-qr-box">
-                  <QRCode :value="getQRCodeValue(sendResult)" :size="128" level="M" />
+                  <QRCode :value="sendResultQrValue" :size="128" level="M" />
                   <span>扫描二维码快速取件</span>
                 </div>
                 <div class="clone-result-actions">
-                  <button type="button" class="clone-btn clone-grey" @click="copySentRecordCode(sendResult)">
+                  <button
+                    v-if="!sentEncrypted"
+                    type="button"
+                    class="clone-btn clone-grey"
+                    @click="copySentRecordCode(sendResult)"
+                  >
                     复制取件码
                   </button>
-                  <button type="button" class="clone-btn clone-grey" @click="copySentRecordWgetCommand(sendResult)">
+                  <button
+                    v-if="!sentEncrypted"
+                    type="button"
+                    class="clone-btn clone-grey"
+                    @click="copySentRecordWgetCommand(sendResult)"
+                  >
                     复制 wget 命令
+                  </button>
+                  <button
+                    v-if="sentEncrypted"
+                    type="button"
+                    class="clone-btn clone-grey"
+                    @click="copyResultLink(sendResult)"
+                  >
+                    复制完整取件链接
                   </button>
                 </div>
               </div>
@@ -231,7 +306,12 @@
         </section>
 
         <!-- 取件面板 -->
-        <section v-else class="clone-panel" aria-label="取件">
+        <section v-else class="clone-panel clone-panel-pick" aria-label="取件">
+          <div class="clone-pick-head">
+            <h2>输入取件码</h2>
+            <p>输入对方发来的 5 位取件码，或直接点开取件链接自动取件。</p>
+          </div>
+
           <form class="clone-otp" @submit.prevent="lookupCode">
             <input
               v-for="(_, index) in otpSlots"
@@ -252,7 +332,7 @@
             />
           </form>
 
-          <div class="clone-cta-row">
+          <div class="clone-cta-row clone-pick-actions">
             <button
               type="button"
               class="clone-btn clone-cta"
@@ -270,32 +350,39 @@
           </div>
 
           <template v-if="pickResult">
-            <div v-if="pickResult.content" class="clone-text-out-wrap">
-              <textarea id="textOut" class="clone-textarea" rows="7" readonly :value="pickResult.content"></textarea>
-              <div class="clone-text-out-btns">
-                <button type="button" class="clone-btn clone-grey" @click="copyTextOut">
-                  复制文字
-                </button>
+            <template v-if="pickResult.content">
+              <div v-if="displayPickContent" class="clone-text-out-wrap">
+                <textarea id="textOut" class="clone-textarea clone-text-out" rows="8" readonly :value="displayPickContent"></textarea>
+                <div class="clone-text-out-btns">
+                  <button type="button" class="clone-btn clone-grey" @click="copyTextOut">
+                    复制文字
+                  </button>
+                </div>
               </div>
-            </div>
+              <p v-else class="clone-enc-locked">
+                这是高强度加密的文字内容，请用寄件人发的完整链接打开取件，只输取件码解不开。
+              </p>
+            </template>
 
             <template v-else>
-              <div class="clone-msg ok">
-                {{ pickResult.downloadUrl ? '已就绪：点击下方「下载」保存文件：' : '文件已就绪：' }}
+              <div class="clone-msg" :class="pickDecryptKey || !pickIsEncryptedFile ? 'ok' : 'err'">
+                {{ pickReadyMsg }}
               </div>
               <div class="clone-file-row">
                 <div class="clone-file-info">
-                  <div class="clone-file-name">{{ pickResult.filename }}</div>
-                  <div class="clone-file-size">{{ pickResult.size }}</div>
+                  <div class="clone-file-name">{{ pickDisplayFilename }}</div>
+                  <div class="clone-file-size">
+                    {{ pickResult.size }}
+                    <span v-if="pickIsEncryptedFile" class="clone-enc-tag">高强度加密 · 下载时浏览器解密</span>
+                  </div>
                 </div>
-                <a
+                <button
+                  type="button"
                   class="clone-btn download-btn"
-                  :href="pickDownloadUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  @click="downloadPickFile"
                 >
                   下载
-                </a>
+                </button>
               </div>
               <button
                 type="button"
@@ -305,6 +392,8 @@
                 一键下载全部
               </button>
             </template>
+
+            <p v-if="pickBurnNote" class="clone-burn-note">{{ pickBurnNote }}</p>
 
             <button
               type="button"
@@ -317,9 +406,19 @@
               通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。
             </p>
           </template>
-          <p v-else class="clone-note clone-pick-note">
-            通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。
-          </p>
+          <template v-else>
+            <p class="clone-note clone-pick-note">
+              通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。
+            </p>
+            <div class="clone-pick-tips">
+              <b>取件小贴士</b>
+              <ul>
+                <li>取件码是 5 位字母数字，不区分大小写。</li>
+                <li>「阅后即焚」的内容只能取一次，取走后立即销毁。</li>
+                <li>「高强度加密」的内容必须用寄件人发来的完整链接打开。</li>
+              </ul>
+            </div>
+          </template>
         </section>
       </div>
 
@@ -368,7 +467,7 @@
     <SideDrawer :visible="showDrawer" :title="t('send.sendRecords')" @close="toggleSendDrawer">
       <SentRecordList
         :records="sendRecords"
-        @copy-link="copySentRecordLink"
+        @copy-link="copyRecordLink"
         @view-details="viewSentDetails"
         @delete-record="deleteSentRecord"
       />
@@ -392,12 +491,29 @@ import { ROUTES, THEME_MODES, THEME_SKINS } from '@/constants'
 import { useAdminStore } from '@/stores/adminStore'
 import { useConfigStore } from '@/stores/configStore'
 import { copyToClipboard } from '@/utils/clipboard'
+import {
+  buildEncryptedShareLink,
+  decryptBytes,
+  decryptText,
+  generateEncryptKey,
+  isEncryptedFileName,
+  isEncryptedText,
+  readEncryptKey,
+  readKeyFromHashQuery,
+  rememberEncryptKey,
+  stripEncryptedFileSuffix
+} from '@/utils/clone-crypto'
 import { useAlertStore } from '@/stores/alertStore'
-import { buildDownloadUrl, buildRetrieveUrl, buildSentRecordQrValue } from '@/utils/share-url'
+import { buildDownloadUrl, buildRetrieveUrl } from '@/utils/share-url'
 import { isExpirationWithinLimit } from '@/utils/send-record'
 import { getStorageUnit } from '@/utils/convert'
 import { getErrorMessage } from '@/utils/common'
-import type { ShareMetadataResponse, ThemeMode, ThemeSkin } from '@/types'
+import type {
+  SentFileRecord,
+  ShareMetadataResponse,
+  ThemeMode,
+  ThemeSkin
+} from '@/types'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -544,28 +660,96 @@ watch(
   { immediate: true }
 )
 
+const strongEncrypt = ref(false)
+const burnAfterRead = ref(false)
+const burnAvailable = computed(() => configStore.config.expire_style.includes('count'))
+watch(burnAvailable, (available) => {
+  if (!available) burnAfterRead.value = false
+})
+const sendOptionHint = computed(() => {
+  if (strongEncrypt.value && burnAfterRead.value) {
+    return '已开启高强度加密 + 阅后即焚：密钥只放在取件链接里，服务器只存密文；对方取回一次后立即销毁。'
+  }
+  if (strongEncrypt.value) {
+    return '已开启高强度加密：密钥只放在取件链接里，服务器只存密文；对方必须用完整链接取件。'
+  }
+  if (burnAfterRead.value) {
+    return '已开启阅后即焚：对方取回一次后立即销毁，只能取这一次。'
+  }
+  return ''
+})
+const sentMeta = ref<{ code: string; key: string; burn: boolean } | null>(null)
+const sentEncrypted = computed(() => Boolean(sentMeta.value?.key))
+const sentBurn = computed(() => Boolean(sentMeta.value?.burn))
+
 const submitSend = async () => {
   if (isSubmitting.value) return
-  await handleSubmit()
+  const strong = strongEncrypt.value
+  const burn = burnAfterRead.value && burnAvailable.value
+  const key = strong ? generateEncryptKey() : ''
+  await handleSubmit({
+    encryptKey: key || undefined,
+    expireStyle: burn ? 'count' : undefined,
+    expireValue: burn ? 1 : undefined
+  })
   if (sendResult.value) {
+    const code = sendResult.value.retrieveCode
+    if (key) rememberEncryptKey(code, key)
+    sentMeta.value = { code, key, burn }
     await nextTick()
     document.querySelector('.clone-result')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
 }
 const resetSend = () => {
   closeDetails()
+  sentMeta.value = null
   selectedFile.value = null
   selectedFiles.value = []
   textContent.value = ''
+  strongEncrypt.value = false
+  burnAfterRead.value = false
   if (fileInputRef.value) fileInputRef.value.value = ''
 }
 const toggleSendDrawer = () => toggleDrawer()
 const viewSentDetails = (record: Parameters<typeof viewDetails>[0]) => {
   viewDetails(record)
 }
-const sendResultLink = computed(() =>
-  sendResult.value ? buildRetrieveUrl(sendResult.value.retrieveCode) : ''
+const sendResultLink = computed(() => {
+  if (!sendResult.value) return ''
+  const code = sendResult.value.retrieveCode
+  if (sentMeta.value && sentMeta.value.key && sentMeta.value.code === code) {
+    return buildEncryptedShareLink(code, sentMeta.value.key)
+  }
+  return buildRetrieveUrl(code)
+})
+const sendResultQrValue = computed(() =>
+  sendResult.value && !sentEncrypted.value
+    ? getQRCodeValue(sendResult.value)
+    : sendResultLink.value
 )
+const copyResultLink = async (record: SentFileRecord) => {
+  if (sentMeta.value && sentMeta.value.key && sentMeta.value.code === record.retrieveCode) {
+    await copyToClipboard(sendResultLink.value, {
+      successMsg: '取件链接已复制到剪贴板',
+      errorMsg: '复制失败，请手动复制取件链接',
+      notify: (message, kind) => alertStore.showAlert(message, kind)
+    })
+    return
+  }
+  await copySentRecordLink(record)
+}
+const copyRecordLink = async (record: SentFileRecord) => {
+  const key = readEncryptKey(record.retrieveCode)
+  if (key) {
+    await copyToClipboard(buildEncryptedShareLink(record.retrieveCode, key), {
+      successMsg: '加密取件链接已复制到剪贴板',
+      errorMsg: '复制失败，请手动复制取件链接',
+      notify: (message, kind) => alertStore.showAlert(message, kind)
+    })
+    return
+  }
+  await copySentRecordLink(record)
+}
 const selectInput = (event: Event) => {
   const target = event.target
   if (target instanceof HTMLInputElement) target.select()
@@ -591,22 +775,63 @@ const isLookingUp = ref(false)
 const pickMessage = ref('')
 const pickMessageType = ref<'' | 'ok' | 'err'>('')
 const pickMeta = ref<ShareMetadataResponse | null>(null)
+const pickDecryptKey = ref('')
+const decryptedText = ref('')
 const joinedOtp = computed(() => otpSlots.value.join(''))
 const pickDownloadUrl = computed(() =>
   pickResult.value ? buildDownloadUrl(pickResult.value.downloadUrl) : ''
 )
+const displayPickContent = computed(() => {
+  if (!pickResult.value?.content) return ''
+  if (isEncryptedText(pickResult.value.content)) return decryptedText.value
+  return pickResult.value.content
+})
+const pickIsEncryptedFile = computed(() =>
+  Boolean(pickResult.value?.filename && isEncryptedFileName(pickResult.value.filename))
+)
+const pickDisplayFilename = computed(() =>
+  pickResult.value ? stripEncryptedFileSuffix(pickResult.value.filename) : ''
+)
+const pickReadyMsg = computed(() => {
+  if (!pickResult.value) return ''
+  if (pickResult.value.downloadUrl) {
+    if (pickIsEncryptedFile.value) {
+      return pickDecryptKey.value
+        ? '已就绪：文件为高强度加密，点击下方「下载」会在浏览器里解密并保存：'
+        : '这是高强度加密件，请用寄件人发的完整链接打开取件，只输取件码解不开。'
+    }
+    return '已就绪：点击下方「下载」保存文件：'
+  }
+  return '文件已就绪：'
+})
+const pickBurnNote = computed(() => {
+  if (!pickResult.value || !pickMeta.value || pickMeta.value.expired_count !== 1) return ''
+  if (pickResult.value.content) {
+    return '阅后即焚：本次取件后已销毁，再次查询会提示文件已过期。'
+  }
+  return '阅后即焚：下载一次后立即销毁，请及时保存。'
+})
 const pickInfoLine = computed(() => {
   const meta = pickMeta.value
   if (!meta) return ''
-  const typeLabel = meta.is_text || meta.type === 'text' ? '文字' : '文件'
+  const encryptedFile = Boolean(meta.name && isEncryptedFileName(meta.name))
+  const typeLabel = meta.is_text || meta.type === 'text' ? '文字' : encryptedFile ? '加密文件' : '文件'
   const sizeLabel = getStorageUnit(meta.size)
-  const expireLabel = meta.expired_at
-    ? new Date(meta.expired_at).toLocaleString('zh-CN', { hour12: false })
-    : meta.expired_count != null
-      ? `剩余 ${meta.expired_count} 次`
-      : '未设置'
+  const expireLabel =
+    meta.expired_count != null && meta.expired_count >= 0
+      ? meta.expired_count === 1
+        ? '剩余 1 次（阅后即焚）'
+        : `剩余 ${meta.expired_count} 次`
+      : meta.expired_at
+        ? new Date(meta.expired_at).toLocaleString('zh-CN', { hour12: false })
+        : '未设置'
   return `类型：<b>${typeLabel}</b> · 大小：<b>${sizeLabel}</b> · 到期：<b>${expireLabel}</b>`
 })
+const resolveDecryptKey = (targetCode: string) => {
+  const queryKey = route.query.key
+  if (typeof queryKey === 'string' && queryKey) return queryKey
+  return readKeyFromHashQuery() || readEncryptKey(targetCode)
+}
 
 const setOtpRef = (el: unknown, index: number) => {
   if (el instanceof HTMLInputElement) otpRefs.value[index] = el
@@ -652,6 +877,8 @@ const resetPick = () => {
   pickMessage.value = ''
   pickMessageType.value = ''
   pickMeta.value = null
+  pickDecryptKey.value = ''
+  decryptedText.value = ''
   resetInspection()
   closePickDetails()
   void focusOtp(0)
@@ -661,6 +888,8 @@ const lookupCode = async () => {
   pickMessage.value = ''
   pickMessageType.value = ''
   pickMeta.value = null
+  pickDecryptKey.value = ''
+  decryptedText.value = ''
   closePickDetails()
   resetInspection()
 
@@ -672,13 +901,30 @@ const lookupCode = async () => {
   }
 
   isLookingUp.value = true
-  code.value = joinedOtp.value
+  const attemptCode = joinedOtp.value
+  code.value = attemptCode
   try {
     await inspectCode()
     pickMeta.value = inspectedFile.value
     await flowHandleSubmit()
     if (pickResult.value) {
-      pickMessage.value = ''
+      const key = resolveDecryptKey(attemptCode)
+      pickDecryptKey.value = key
+      if (pickResult.value.content && isEncryptedText(pickResult.value.content)) {
+        if (!key) {
+          pickMessage.value = '这是高强度加密件，请用寄件人发的完整链接打开取件，只输取件码解不开。'
+          pickMessageType.value = 'err'
+        } else {
+          try {
+            decryptedText.value = decryptText(pickResult.value.content, key)
+          } catch {
+            pickMessage.value = '解密失败：链接里的密钥不正确，或内容已损坏。'
+            pickMessageType.value = 'err'
+          }
+        }
+      } else {
+        decryptedText.value = pickResult.value.content ?? ''
+      }
       await nextTick()
       document.querySelector('.clone-info-line, .clone-msg, .clone-file-row')?.scrollIntoView({
         behavior: 'smooth',
@@ -696,21 +942,59 @@ const lookupCode = async () => {
   }
 }
 const copyTextOut = async () => {
-  if (!pickResult.value?.content) return
-  await copyToClipboard(pickResult.value.content, {
+  const content = displayPickContent.value
+  if (!content) return
+  await copyToClipboard(content, {
     successMsg: t('fileRecord.contentCopied'),
     errorMsg: t('fileRecord.copyFailed'),
     notify: (message, kind) => alertStore.showAlert(message, kind)
   })
 }
-const downloadPickFile = () => {
+const downloadPickFile = async () => {
+  const result = pickResult.value
   const url = pickDownloadUrl.value
-  if (!url) return
+  if (!result || !url) return
+
+  if (pickIsEncryptedFile.value) {
+    const key = pickDecryptKey.value || resolveDecryptKey(result.code)
+    if (!key) {
+      pickMessage.value = '这是高强度加密件，请用寄件人发的完整链接打开取件，只输取件码解不开。'
+      pickMessageType.value = 'err'
+      return
+    }
+    pickDecryptKey.value = key
+    try {
+      const response = await fetch(url)
+      if (!response.ok) throw new Error(`下载失败（${response.status}）`)
+      const payload = new Uint8Array(await response.arrayBuffer())
+      const plain = decryptBytes(payload, key)
+      const blob = new Blob([
+        plain.buffer.slice(plain.byteOffset, plain.byteOffset + plain.byteLength) as ArrayBuffer
+      ])
+      const objectUrl = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = objectUrl
+      anchor.download = pickDisplayFilename.value || 'download'
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000)
+      if (pickBurnNote.value) {
+        pickMessage.value = '已解密并开始下载；阅后即焚的件已销毁，无法再次取件。'
+        pickMessageType.value = 'ok'
+      }
+    } catch (err: unknown) {
+      pickMessage.value = `解密下载失败：${getErrorMessage(err, '请确认链接里的密钥是否正确')}`
+      pickMessageType.value = 'err'
+    }
+    return
+  }
+
   const anchor = document.createElement('a')
   anchor.href = url
   anchor.target = '_blank'
   anchor.rel = 'noopener noreferrer'
-  anchor.download = pickResult.value?.filename ?? ''
+  anchor.download = result.filename ?? ''
   document.body.appendChild(anchor)
   anchor.click()
   anchor.remove()
@@ -724,7 +1008,7 @@ watch(otpSlots, (slots) => {
   }
 })
 
-onMounted(() => {
+const applyRouteQuery = () => {
   const queryCode = route.query.code
   if (queryCode && typeof queryCode === 'string') {
     syncOtp(queryCode)
@@ -734,7 +1018,18 @@ onMounted(() => {
   } else if (activeTab.value === 'pick') {
     void focusOtp(0)
   }
+}
+
+onMounted(() => {
+  applyRouteQuery()
 })
+
+watch(
+  () => [route.query.code, route.query.key] as const,
+  () => {
+    if (route.query.code) applyRouteQuery()
+  }
+)
 </script>
 
 <style scoped>
@@ -1144,6 +1439,145 @@ onMounted(() => {
   box-shadow: 3px 3px 0 var(--clone-shadow);
 }
 
+.clone-exp-burn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 9px 18px;
+  border: 2.5px solid var(--clone-shadow);
+  border-radius: 999px;
+  background: var(--clone-pink-soft);
+  color: var(--clone-ink);
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 var(--clone-shadow);
+}
+
+.clone-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin: -4px 0 18px;
+}
+
+.clone-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--clone-ink);
+  position: relative;
+}
+
+.clone-check.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.clone-check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.clone-check-box {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 2.5px solid var(--clone-shadow);
+  border-radius: 8px;
+  background: var(--clone-card);
+  box-shadow: 2px 2px 0 var(--clone-shadow);
+  display: grid;
+  place-items: center;
+  transition: background 0.12s, transform 0.12s;
+}
+
+.clone-check input:checked + .clone-check-box {
+  background: var(--clone-mint);
+}
+
+.clone-check input:checked + .clone-check-box::after {
+  content: '';
+  width: 5px;
+  height: 11px;
+  border: solid var(--clone-shadow);
+  border-width: 0 2.6px 2.6px 0;
+  transform: rotate(45deg) translate(-1px, -2px);
+}
+
+.clone-check input:focus-visible + .clone-check-box {
+  outline: 3px solid var(--clone-mint);
+  outline-offset: 2px;
+}
+
+.clone-check-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.clone-check-label small {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--clone-muted);
+  margin-top: 2px;
+}
+
+.clone-send-hint {
+  margin: -6px 0 18px;
+  padding: 11px 14px;
+  border: 2px dashed var(--clone-shadow);
+  border-radius: 14px;
+  background: var(--clone-cream);
+  color: var(--clone-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+.clone-enc-locked {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 2.5px dashed var(--clone-pink);
+  border-radius: 16px;
+  background: var(--clone-pink-soft);
+  color: var(--clone-ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.7;
+}
+
+.clone-enc-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 8px;
+  border: 2px solid var(--clone-shadow);
+  border-radius: 999px;
+  background: var(--clone-mint-soft);
+  color: var(--clone-ink);
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.clone-burn-note {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border: 2.5px dashed var(--clone-pink);
+  border-radius: 14px;
+  background: var(--clone-pink-soft);
+  color: var(--clone-ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.65;
+}
+
 .clone-cta-row {
   display: flex;
   gap: 10px;
@@ -1278,9 +1712,10 @@ onMounted(() => {
   margin: 18px 0 8px;
 }
 
-.clone-code-cells span {
-  width: 48px;
-  height: 58px;
+.clone-code-cell {
+  width: 52px;
+  height: 62px;
+  padding: 0;
   border: 2.5px solid var(--clone-shadow);
   background: var(--clone-cream);
   border-radius: 13px;
@@ -1288,23 +1723,35 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 26px;
+  font-size: 27px;
   font-weight: 900;
   color: var(--clone-shadow);
   box-shadow: 3px 3px 0 var(--clone-shadow);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
 }
 
-.clone-code-cells span:nth-child(1) {
+.clone-code-cell:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--clone-shadow);
+}
+
+.clone-code-cell:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--clone-shadow);
+}
+
+.clone-code-cell:nth-child(1) {
   background: var(--clone-pink-soft);
   transform: rotate(-2deg);
 }
 
-.clone-code-cells span:nth-child(3) {
+.clone-code-cell:nth-child(3) {
   background: var(--clone-yellow);
   transform: rotate(1.5deg);
 }
 
-.clone-code-cells span:nth-child(5) {
+.clone-code-cell:nth-child(5) {
   background: var(--clone-mint-soft);
   transform: rotate(-1deg);
 }
@@ -1398,25 +1845,86 @@ onMounted(() => {
 
 .clone-otp {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   justify-content: center;
-  margin: 8px 0 18px;
+  margin: 10px 0 22px;
 }
 
 .clone-otp input {
-  width: 52px;
-  height: 62px;
-  border-radius: 13px;
+  width: 64px;
+  height: 78px;
+  border-radius: 16px;
   text-align: center;
   font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 25px;
+  font-size: 31px;
   font-weight: 900;
   text-transform: uppercase;
   background: var(--clone-card);
   padding: 0;
   caret-color: var(--clone-pink);
   color: var(--clone-shadow);
+  box-shadow: 4px 4px 0 var(--clone-shadow);
+}
+
+.clone-panel-pick {
+  min-height: 480px;
+}
+
+.clone-pick-head {
+  text-align: center;
+  margin: 4px 0 18px;
+}
+
+.clone-pick-head h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--clone-ink);
+}
+
+.clone-pick-head p {
+  margin: 9px auto 0;
+  max-width: 430px;
+  color: var(--clone-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.clone-pick-actions {
+  margin-top: 2px;
+}
+
+.clone-pick-actions .clone-cta {
+  min-height: 58px;
+  font-size: 17px;
+}
+
+.clone-pick-tips {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 2.5px solid var(--clone-shadow);
+  border-radius: 18px;
+  background: var(--clone-bg);
   box-shadow: 3px 3px 0 var(--clone-shadow);
+}
+
+.clone-pick-tips b {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--clone-ink);
+  margin-bottom: 8px;
+}
+
+.clone-pick-tips ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--clone-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.9;
 }
 
 .clone-otp input:focus {
@@ -1562,13 +2070,14 @@ onMounted(() => {
 }
 
 .clone-shell-dark .clone-feat b,
-.clone-shell-dark .clone-code-cells span,
+.clone-shell-dark .clone-code-cell,
 .clone-shell-dark .clone-otp input,
 .clone-shell-dark .clone-hero h1 em,
 .clone-shell-dark .clone-seg button.active,
 .clone-shell-dark .clone-opts select,
+.clone-shell-dark .clone-exp-burn,
 .clone-shell-dark .clone-field button,
-.clone-shell-dark .clone-code-cells span:nth-child(3) {
+.clone-shell-dark .clone-code-cell:nth-child(3) {
   color: #22252d;
 }
 
@@ -1582,6 +2091,7 @@ onMounted(() => {
 }
 
 .clone-footer {
+  background: var(--clone-bg);
   padding-bottom: calc(20px + env(safe-area-inset-bottom));
 }
 
@@ -1670,16 +2180,29 @@ onMounted(() => {
     padding: 34px 12px;
   }
 
-  .clone-code-cells span {
-    width: 43px;
-    height: 53px;
-    font-size: 23px;
+  .clone-code-cells {
+    gap: 7px;
+  }
+
+  .clone-code-cell {
+    width: 45px;
+    height: 55px;
+    font-size: 24px;
+  }
+
+  .clone-otp {
+    gap: 8px;
   }
 
   .clone-otp input {
-    width: 46px;
-    height: 53px;
-    font-size: 22px;
+    width: 50px;
+    height: 62px;
+    font-size: 25px;
+    border-radius: 13px;
+  }
+
+  .clone-panel-pick {
+    min-height: 0;
   }
 
   .clone-feat {
@@ -1746,10 +2269,15 @@ onMounted(() => {
     gap: 6px;
   }
 
-  .clone-otp input,
-  .clone-code-cells span {
-    width: 39px;
-    height: 51px;
+  .clone-otp input {
+    width: 42px;
+    height: 54px;
+    font-size: 22px;
+  }
+
+  .clone-code-cell {
+    width: 40px;
+    height: 52px;
     font-size: 21px;
   }
 

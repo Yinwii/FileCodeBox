@@ -358,9 +358,27 @@
               />
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
-              <span class="font-medium select-all" :class="[primaryTextClass]">
-                {{ file.code }}
-              </span>
+              <button
+                type="button"
+                class="group inline-flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-sm font-semibold tracking-wide transition-colors"
+                :class="[
+                  primaryTextClass,
+                  isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'
+                ]"
+                :title="t('fileManage.copyCode')"
+                :aria-label="`${t('fileManage.copyCode')} ${file.code}`"
+                @click="copyRowCode(file)"
+              >
+                <span>{{ file.code }}</span>
+                <CheckIcon
+                  v-if="copiedCodeId === file.id"
+                  class="h-3.5 w-3.5 text-emerald-500"
+                />
+                <CopyIcon
+                  v-else
+                  class="h-3.5 w-3.5 opacity-45 transition-opacity group-hover:opacity-100"
+                />
+              </button>
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
               <div class="flex items-center gap-2.5">
@@ -1136,7 +1154,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch, type Component } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import type {
@@ -1177,6 +1195,8 @@ import FileEditField from '@/components/common/FileEditField.vue'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import { useAdminFiles, useInjectedDarkMode } from '@/composables'
+import { useAlertStore } from '@/stores/alertStore'
+import { copyToClipboard } from '@/utils/clipboard'
 import { formatTimestamp } from '@/utils/common'
 import { useAdminHeaderActions } from '@/composables'
 
@@ -1279,6 +1299,25 @@ const {
 
 const primaryTextClass = computed(() => (isDarkMode.value ? 'text-white' : 'text-zinc-950'))
 const mutedTextClass = computed(() => (isDarkMode.value ? 'text-zinc-400' : 'text-zinc-500'))
+const alertStore = useAlertStore()
+const copiedCodeId = ref<number | null>(null)
+let copiedCodeTimer: ReturnType<typeof setTimeout> | null = null
+const copyRowCode = async (file: { id: number; code: string }) => {
+  const copied = await copyToClipboard(file.code, {
+    successMsg: t('fileManage.copyCodeSuccess'),
+    errorMsg: t('fileManage.copyFailed'),
+    notify: (message, type) => alertStore.showAlert(message, type)
+  })
+  if (!copied) return
+  copiedCodeId.value = file.id
+  if (copiedCodeTimer) clearTimeout(copiedCodeTimer)
+  copiedCodeTimer = setTimeout(() => {
+    copiedCodeId.value = null
+  }, 1600)
+}
+onBeforeUnmount(() => {
+  if (copiedCodeTimer) clearTimeout(copiedCodeTimer)
+})
 const panelClass = computed(() =>
   isDarkMode.value
     ? 'border-white/10 bg-white/[0.06] shadow-[0_22px_54px_-36px_rgba(255,255,255,0.22)] backdrop-blur-xl'

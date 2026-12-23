@@ -1,5 +1,6 @@
 import { FileService, uploadChunkedFile } from '@/services'
 import type { AlertType, ApiResponse, ExpireStyle, UploadProgress } from '@/types'
+import { ENCRYPTED_FILE_SUFFIX, encryptBytes } from '@/utils/clone-crypto'
 import { calculateFileHash, packFilesAsZip } from '@/utils/file-processing'
 import { usePresignedUpload } from './usePresignedUpload'
 
@@ -23,6 +24,7 @@ type SubmitFileOptions = {
   expire_style: string
   enable_chunk: boolean
   validateFileSize: (file: File) => boolean
+  encryptKey?: string
 }
 
 type SubmitTextOptions = {
@@ -89,7 +91,8 @@ export function useSendSubmit(options: UseSendSubmitOptions) {
     expireValue,
     expire_style,
     enable_chunk,
-    validateFileSize
+    validateFileSize,
+    encryptKey
   }: SubmitFileOptions): Promise<ApiResponse | null> => {
     let fileToUpload = selectedFile
 
@@ -104,6 +107,22 @@ export function useSendSubmit(options: UseSendSubmitOptions) {
 
     if (!fileToUpload) {
       throw new Error(options.translate('send.messages.selectFile'))
+    }
+
+    if (encryptKey) {
+      const plain = new Uint8Array(await fileToUpload.arrayBuffer())
+      const cipher = encryptBytes(plain, encryptKey)
+      const cipherBuffer = cipher.buffer.slice(
+        cipher.byteOffset,
+        cipher.byteOffset + cipher.byteLength
+      ) as ArrayBuffer
+      fileToUpload = new File([cipherBuffer], `${fileToUpload.name}${ENCRYPTED_FILE_SUFFIX}`, {
+        type: 'application/octet-stream'
+      })
+      if (!validateFileSize(fileToUpload)) {
+        return null
+      }
+      options.onHashCalculated(await calculateFileHash(fileToUpload))
     }
 
     return enable_chunk

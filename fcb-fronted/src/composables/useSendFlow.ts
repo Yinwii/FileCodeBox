@@ -6,6 +6,8 @@ import { useConfigStore } from '@/stores/configStore'
 import { useFileDataStore } from '@/stores/fileData'
 import type { SendType, SentFileRecord, UploadProgress } from '@/types'
 import { getClipboardFile, insertTextAtSelection } from '@/utils/clipboard-paste'
+import { buildEncryptedShareLink, encryptText } from '@/utils/clone-crypto'
+import { copyToClipboard } from '@/utils/clipboard'
 import { getErrorMessage } from '@/utils/common'
 import { getStorageUnit } from '@/utils/convert'
 import { calculateFileHash } from '@/utils/file-processing'
@@ -287,7 +289,13 @@ export function useSendFlow() {
     }
   }
 
-  const handleSubmit = async () => {
+  type HandleSubmitOverrides = {
+    encryptKey?: string
+    expireStyle?: string
+    expireValue?: number
+  }
+
+  const handleSubmit = async (overrides: HandleSubmitOverrides = {}) => {
     if (isSubmitting.value) return
     isSubmitting.value = true
 
@@ -303,33 +311,42 @@ export function useSendFlow() {
       if (!checkOpenUpload()) {
         return
       }
-      if (expirationMethod.value !== 'forever' && !expirationValue.value) {
+
+      const effectiveMethod = overrides.expireStyle || expirationMethod.value
+      const effectiveValue =
+        overrides.expireValue != null ? String(overrides.expireValue) : expirationValue.value
+
+      if (effectiveMethod !== 'forever' && !effectiveValue) {
         alertStore.showAlert(t('send.messages.enterExpirationValue'), 'error')
         return
       }
 
-      if (!checkExpirationTime(expirationMethod.value, expirationValue.value)) {
+      if (!checkExpirationTime(effectiveMethod, effectiveValue)) {
         const maxDays = Math.floor(config.value.max_save_seconds / 86400)
         alertStore.showAlert(t('send.messages.expirationTooLong', { days: maxDays }), 'error')
         return
       }
 
-      const expireValue = expirationValue.value ? parseInt(expirationValue.value) : 1
+      const expireValue = effectiveValue ? parseInt(effectiveValue) : 1
       let response
       if (sendType.value === 'file') {
         response = await submitFile({
           selectedFile: selectedFile.value,
           selectedFiles: selectedFiles.value,
           expireValue,
-          expire_style: expirationMethod.value,
+          expire_style: effectiveMethod,
           enable_chunk: Boolean(config.value.enable_chunk),
-          validateFileSize: checkFileSize
+          validateFileSize: checkFileSize,
+          encryptKey: overrides.encryptKey
         })
       } else {
+        const textToSubmit = overrides.encryptKey
+          ? encryptText(textContent.value, overrides.encryptKey)
+          : textContent.value
         response = await submitText({
-          text: textContent.value,
+          text: textToSubmit,
           expireValue,
-          expire_style: expirationMethod.value
+          expire_style: effectiveMethod
         })
       }
 
@@ -342,8 +359,8 @@ export function useSendFlow() {
           textContent: textContent.value,
           selectedFile: selectedFile.value,
           selectedFiles: selectedFiles.value,
-          expirationMethod: expirationMethod.value,
-          expirationValue: expirationValue.value,
+          expirationMethod: effectiveMethod,
+          expirationValue: effectiveValue,
           translate: t,
           getUnit
         })
@@ -358,7 +375,18 @@ export function useSendFlow() {
         resetUploadProgress()
         resetPresignUpload()
         selectedRecord.value = newRecord
-        await sentRecordActions.copyLink(newRecord)
+        if (overrides.encryptKey) {
+          await copyToClipboard(
+            buildEncryptedShareLink(newRecord.retrieveCode, overrides.encryptKey),
+            {
+              successMsg: '加密取件链接已复制到剪贴板',
+              errorMsg: '复制失败，请手动复制取件链接',
+              notify: notifyCopyResult
+            }
+          )
+        } else {
+          await sentRecordActions.copyLink(newRecord)
+        }
       } else {
         throw new Error(t('send.messages.serverError'))
       }
