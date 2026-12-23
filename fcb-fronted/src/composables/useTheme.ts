@@ -4,8 +4,10 @@ import { THEME_MODES, THEME_SKINS } from '@/constants'
 import type { ThemeMode, ThemeSkin } from '@/types'
 import { useConfigStore } from '@/stores/configStore'
 import {
+  readStoredThemeDefaultStamp,
   readStoredThemeMode,
   readStoredThemeSkin,
+  writeStoredThemeDefaultStamp,
   writeStoredThemeMode,
   writeStoredThemeSkin
 } from '@/utils/preference-storage'
@@ -68,22 +70,37 @@ export function useTheme() {
 
   const applyDefaultTheme = () => {
     const publicConfig = useConfigStore().config
-    setThemeMode(resolveDefaultMode(publicConfig.default_theme_mode))
-    setThemeSkin(resolveDefaultSkin(publicConfig.default_theme_skin))
+    const defaultMode = resolveDefaultMode(publicConfig.default_theme_mode)
+    const defaultSkin = resolveDefaultSkin(publicConfig.default_theme_skin)
+    writeStoredThemeDefaultStamp(`${defaultMode}|${defaultSkin}`)
+    setThemeMode(defaultMode)
+    setThemeSkin(defaultSkin)
   }
 
   const initTheme = () => {
     const publicConfig = useConfigStore().config
     const forceDefault = publicConfig.force_default_theme === 1
-    const storedMode = forceDefault ? null : readStoredThemeMode()
-    const storedSkin = forceDefault ? null : readStoredThemeSkin()
+    const defaultMode = resolveDefaultMode(publicConfig.default_theme_mode)
+    const defaultSkin = resolveDefaultSkin(publicConfig.default_theme_skin)
+    const defaultStamp = `${defaultMode}|${defaultSkin}`
+    const storedStamp = readStoredThemeDefaultStamp()
+    // 后台默认外观变化后（或旧版本升级后的首次访问），用新的后台默认值覆盖浏览器里
+    // 缓存的旧皮肤；默认值未变化时才沿用用户手动切换过的主题。
+    const shouldApplyDefault = forceDefault || storedStamp !== defaultStamp
 
-    setThemeMode(
-      storedMode && Object.values(THEME_MODES).includes(storedMode as ThemeMode)
-        ? (storedMode as ThemeMode)
-        : resolveDefaultMode(publicConfig.default_theme_mode)
-    )
-    setThemeSkin(storedSkin ?? resolveDefaultSkin(publicConfig.default_theme_skin))
+    if (shouldApplyDefault) {
+      writeStoredThemeDefaultStamp(defaultStamp)
+      setThemeMode(defaultMode)
+      setThemeSkin(defaultSkin)
+    } else {
+      const storedMode = readStoredThemeMode()
+      setThemeMode(
+        storedMode && Object.values(THEME_MODES).includes(storedMode as ThemeMode)
+          ? (storedMode as ThemeMode)
+          : defaultMode
+      )
+      setThemeSkin(readStoredThemeSkin() ?? defaultSkin)
+    }
     return setupSystemThemeListener()
   }
 

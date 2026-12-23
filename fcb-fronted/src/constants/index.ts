@@ -4,6 +4,7 @@
 export const STORAGE_KEYS = {
   COLOR_MODE: 'colorMode',
   THEME_SKIN: 'themeSkin',
+  THEME_DEFAULT_STAMP: 'themeDefaultStamp',
   ADMIN_PASSWORD: 'adminPassword',
   TOKEN: 'token',
   TOKEN_EXPIRES_AT: 'tokenExpiresAt',

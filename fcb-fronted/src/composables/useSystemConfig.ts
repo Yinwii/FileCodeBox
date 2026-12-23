@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { ConfigService } from '@/services'
 import { useAlertStore } from '@/stores/alertStore'
 import { useConfigStore } from '@/stores/configStore'
-import type { ConfigState } from '@/types'
+import type { CodeGenerateType, ConfigState } from '@/types'
 import { DEFAULT_CONFIG_STATE, readStoredConfig } from '@/utils/config-storage'
 import { getErrorMessage } from '@/utils/common'
 import {
@@ -24,6 +24,7 @@ type ConfigFlagKey =
   | 'force_default_theme'
 
 const SECONDS_PER_DAY = 24 * 60 * 60
+const CODE_GENERATE_TYPES: CodeGenerateType[] = ['number', 'letter', 'lower', 'secret']
 
 export function useSystemConfig() {
   const { t } = useI18n()
@@ -92,7 +93,11 @@ export function useSystemConfig() {
     const allowedFileTypes = normalizeAllowedFileTypes(
       nextConfig.allowed_file_types
     )
-    const codeGenerateType = nextConfig.code_generate_type === 'secret' ? 'secret' : 'number'
+    const codeGenerateType: CodeGenerateType = CODE_GENERATE_TYPES.includes(
+      nextConfig.code_generate_type as CodeGenerateType
+    )
+      ? (nextConfig.code_generate_type as CodeGenerateType)
+      : 'secret'
 
     return {
       ...DEFAULT_CONFIG_STATE,

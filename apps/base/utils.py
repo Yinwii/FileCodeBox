@@ -10,9 +10,11 @@ from apps.base.dependencies import IPRateLimit
 from apps.base.models import FileCodes
 from core.settings import settings
 from core.utils import (
+    CODE_GENERATE_ALPHABETS,
     get_random_num,
     get_random_string,
     max_save_times_desc,
+    normalize_code_generate_type,
     sanitize_filename,
     get_now,
 )
@@ -94,25 +96,17 @@ async def get_expire_info(
 
 
 def get_code_generate_type() -> str:
-    code_generate_type = getattr(settings, "code_generate_type", "secret")
-    if code_generate_type in {"secret", "string"}:
-        return "secret"
-    return "number"
+    return normalize_code_generate_type(getattr(settings, "code_generate_type", "secret"))
 
 
 async def get_random_code(style: str | None = None) -> str:
-    code_style = style or get_code_generate_type()
-    if code_style == "num":
-        code_style = "number"
-    if code_style == "string":
-        code_style = "secret"
+    code_style = normalize_code_generate_type(style or get_code_generate_type())
 
     while True:
-        code = (
-            await get_random_num()
-            if code_style == "number"
-            else await get_random_string()
-        )
+        if code_style == "number":
+            code = await get_random_num()
+        else:
+            code = await get_random_string(CODE_GENERATE_ALPHABETS[code_style])
         if not await FileCodes.filter(code=code).exists():
             return str(code)
 

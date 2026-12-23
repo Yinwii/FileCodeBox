@@ -103,6 +103,11 @@ async def get_code_file_by_code(
     if not normalized_code:
         return False, "文件不存在"
     file_code = await FileCodes.filter(code=normalized_code).first()
+    if not file_code and normalized_code != normalized_code.upper():
+        # 字母类取件码允许忽略大小写输入（库中存储大写字母）
+        file_code = await FileCodes.filter(code=normalized_code.upper()).first()
+    if not file_code and normalized_code != normalized_code.lower():
+        file_code = await FileCodes.filter(code=normalized_code.lower()).first()
     if not file_code:
         return False, "文件不存在"
     if await file_code.is_expired() and check:

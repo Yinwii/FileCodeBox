@@ -1,5 +1,5 @@
 import { DEFAULT_CONFIG, FILE_SIZE_LIMITS, STORAGE_KEYS } from '@/constants'
-import type { ConfigState, SystemConfig } from '@/types'
+import type { CodeGenerateType, ConfigState, SystemConfig } from '@/types'
 
 export type PublicConfig = SystemConfig & {
   upload_size: number
@@ -7,7 +7,7 @@ export type PublicConfig = SystemConfig & {
   admin_upload_size?: number
   allowed_file_types?: string[]
   expire_style: string[]
-  code_generate_type?: 'number' | 'secret'
+  code_generate_type?: CodeGenerateType
   open_upload: number
   max_save_seconds: number
   enable_chunk: number

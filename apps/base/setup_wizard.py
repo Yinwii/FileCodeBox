@@ -11,7 +11,16 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 
 from core.settings import DEFAULT_CONFIG, get_upload_size_limit, settings
+from core.utils import CODE_GENERATE_ALIASES
 from core.version import APP_VERSION
+
+
+CODE_GENERATE_OPTIONS = [
+    ("number", "数字"),
+    ("letter", "字母"),
+    ("lower", "小写字母"),
+    ("secret", "随机字符"),
+]
 
 
 FILE_SIZE_UNITS = {"KB": 1024, "MB": 1024**2, "GB": 1024**3}
@@ -592,9 +601,10 @@ def parse_setup_options(data: dict) -> dict:
 
     code_generate_type = get_form_value(
         data, "code_generate_type", DEFAULT_CONFIG["code_generate_type"]
-    )
-    if code_generate_type not in {"number", "secret"}:
+    ).strip().lower()
+    if code_generate_type not in CODE_GENERATE_ALIASES:
         raise ValueError("提取码类型不正确")
+    code_generate_type = CODE_GENERATE_ALIASES[code_generate_type]
 
     return {
         "allowed_file_types": parse_allowed_file_types(
@@ -693,7 +703,7 @@ def build_setup_page(error: str = "", form: dict | None = None) -> str:
     )
     code_type_options = "\n".join(
         f'<option value="{value}"{" selected" if value == code_generate_type else ""}>{label}</option>'
-        for value, label in [("number", "数字"), ("secret", "随机字符")]
+        for value, label in CODE_GENERATE_OPTIONS
     )
     error_block = (
         f'<div class="alert" role="alert">{escaped_error}</div>' if escaped_error else ""

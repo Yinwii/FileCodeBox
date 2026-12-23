@@ -21,7 +21,12 @@ from core.security import (
     validate_outbound_hostname,
 )
 from apps.base.models import KeyValue
-from core.utils import hash_password, is_password_hashed, validate_background_url
+from core.utils import (
+    CODE_GENERATE_ALIASES,
+    hash_password,
+    is_password_hashed,
+    validate_background_url,
+)
 
 # KeyValue 里的 settings/activities/presets 都是整块 JSON 读-改-写；
 # 进程内写锁串行化这三个写路径，避免并发管理操作互相覆盖（last-writer-wins）。
@@ -80,7 +85,8 @@ class ConfigService:
         elif not is_password_hashed(admin_token):
             update_data["admin_token"] = hash_password(admin_token)
             admin_password_changed = True
-        else:
+        elif admin_token != str(current_config.get("admin_token") or ""):
+            # 导入配置时可能带回同值哈希：未变化就不轮换 jwt_secret，避免误踢当前会话。
             admin_password_changed = True
 
         for key, value in update_data.items():
@@ -142,6 +148,14 @@ class ConfigService:
                 status_code=400,
                 detail="file_edit_toggle_style 必须是 pill 或 checkbox",
             )
+
+        code_generate_type = str(next_config.get("code_generate_type") or "").strip().lower()
+        if code_generate_type not in CODE_GENERATE_ALIASES:
+            raise HTTPException(
+                status_code=400,
+                detail="code_generate_type 必须是 number、letter、lower 或 secret",
+            )
+        next_config["code_generate_type"] = CODE_GENERATE_ALIASES[code_generate_type]
 
         # 只校验"发生变化"的值：升级前存入的旧格式 background（相对路径、含空格
         # 或括号）在旧版本是合法的，若每次保存都重新校验，存量部署会连无关设置项

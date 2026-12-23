@@ -20,6 +20,14 @@ export function writeStoredThemeSkin(skin: ThemeSkin) {
   localStorage.setItem(STORAGE_KEYS.THEME_SKIN, skin)
 }
 
+export function readStoredThemeDefaultStamp(): string | null {
+  return localStorage.getItem(STORAGE_KEYS.THEME_DEFAULT_STAMP)
+}
+
+export function writeStoredThemeDefaultStamp(stamp: string) {
+  localStorage.setItem(STORAGE_KEYS.THEME_DEFAULT_STAMP, stamp)
+}
+
 export function readStoredLocale(): string | null {
   return localStorage.getItem(LOCALE_STORAGE_KEY)
 }

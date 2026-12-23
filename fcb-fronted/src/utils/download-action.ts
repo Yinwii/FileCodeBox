@@ -14,7 +14,7 @@ type FileSaverModule = {
 
 let fileSaverLoader: Promise<FileSaverModule> | null = null
 
-const saveBlobAsFile = async (blob: Blob, filename: string) => {
+export const saveBlobAsFile = async (blob: Blob, filename: string) => {
   fileSaverLoader ??= import('file-saver')
   const { saveAs } = await fileSaverLoader
   saveAs(blob, filename)

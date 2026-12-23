@@ -13,8 +13,8 @@
   <link rel="manifest" href="/assets/manifest.json" />
   <meta name="github" content="https://github.com/vastsa/FileCodeBox" />
   <title>{{title}}</title>
-  <script type="module" crossorigin src="/assets/index-yGFatDUU.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-Dg4VDk4m.css">
+  <script type="module" crossorigin src="/assets/index-Ne-pxKMd.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-iBb556Sa.css">
 </head>
 <body>
 <div id="app"></div>
@@ -23,8 +23,18 @@
     try {
       var cfg = JSON.parse(localStorage.getItem('config') || '{}');
       var forced = cfg.force_default_theme === 1;
-      var mode = (forced ? null : localStorage.getItem('colorMode')) || cfg.default_theme_mode || 'system';
-      var skin = (forced ? null : localStorage.getItem('themeSkin')) || cfg.default_theme_skin || 'default';
+      var defaultMode = cfg.default_theme_mode || 'system';
+      var defaultSkin = cfg.default_theme_skin || 'default';
+      var hasCachedDefaults = typeof cfg.default_theme_mode === 'string' && typeof cfg.default_theme_skin === 'string';
+      var stamp = defaultMode + '|' + defaultSkin;
+      var defaultsChanged = hasCachedDefaults && localStorage.getItem('themeDefaultStamp') !== stamp;
+      if (forced || defaultsChanged) {
+        localStorage.setItem('themeDefaultStamp', stamp);
+        localStorage.setItem('colorMode', defaultMode);
+        localStorage.setItem('themeSkin', defaultSkin);
+      }
+      var mode = localStorage.getItem('colorMode') || defaultMode;
+      var skin = localStorage.getItem('themeSkin') || defaultSkin;
       var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', dark);
       document.documentElement.classList.toggle('theme-clone', skin === 'clone');

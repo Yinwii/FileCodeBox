@@ -29,6 +29,32 @@ async def get_random_num():
 
 r_s = string.ascii_uppercase + string.digits
 
+# 取件码类型：number=5 位数字，letter=5 位大写字母，lower=5 位小写字母，
+# secret=5 位大写字母+数字（历史默认值）。历史别名 string/num 归一化到现名。
+CODE_GENERATE_TYPES = ("number", "letter", "lower", "secret")
+CODE_GENERATE_ALIASES = {
+    "num": "number",
+    "number": "number",
+    "letter": "letter",
+    "letters": "letter",
+    "upper": "letter",
+    "lower": "lower",
+    "lowercase": "lower",
+    "secret": "secret",
+    "string": "secret",
+}
+CODE_GENERATE_ALPHABETS = {
+    "letter": string.ascii_uppercase,
+    "lower": string.ascii_lowercase,
+    "secret": r_s,
+}
+
+
+def normalize_code_generate_type(value) -> str:
+    """把 settings.code_generate_type（含历史别名）归一为受支持的取值。"""
+    normalized = str(value or "").strip().lower()
+    return CODE_GENERATE_ALIASES.get(normalized, "secret")
+
 
 def validate_background_url(value) -> str:
     """Validate the site background config before it reaches the theme template.
@@ -51,12 +77,15 @@ def validate_background_url(value) -> str:
     return value
 
 
-async def get_random_string():
+async def get_random_string(alphabet: str | None = None, length: int = 5):
     """
     获取随机字符串
+    :param alphabet: 可选字符集，默认大写字母+数字
+    :param length: 长度，默认 5 位
     :return:
     """
-    return "".join(secrets.choice(r_s) for _ in range(5))
+    chars = alphabet or r_s
+    return "".join(secrets.choice(chars) for _ in range(length))
 
 
 async def get_now():

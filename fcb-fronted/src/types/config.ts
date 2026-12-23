@@ -25,13 +25,15 @@ export interface PublicConfigPayload {
   meta?: PublicConfigMeta
 }
 
+export type CodeGenerateType = 'number' | 'letter' | 'lower' | 'secret'
+
 export interface ConfigState {
   name: string
   description: string
   file_storage: string
   themes_choices: ThemeChoice[]
   expire_style: string[]
-  code_generate_type: 'number' | 'secret'
+  code_generate_type: CodeGenerateType
   admin_session_expire: number
   admin_token: string
   robots_text: string

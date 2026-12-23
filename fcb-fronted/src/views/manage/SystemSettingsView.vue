@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, inject, onMounted } from 'vue'
+import { computed, inject, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RefreshCwIcon, SaveIcon } from 'lucide-vue-next'
+import { DownloadIcon, RefreshCwIcon, SaveIcon, UploadIcon } from 'lucide-vue-next'
 import SettingNumberInput from '@/components/common/SettingNumberInput.vue'
 import SettingSwitch from '@/components/common/SettingSwitch.vue'
 import ModernSelect from '@/components/common/ModernSelect.vue'
 import type { FileSizeUnit, SaveTimeUnit } from '@/utils/config-form'
-import { useSystemConfig } from '@/composables'
+import { formatFileSize } from '@/utils/common'
+import { useBackupTools, useSystemConfig } from '@/composables'
 
 import { useAdminHeaderActions } from '@/composables'
 const isDarkMode = inject('isDarkMode')
@@ -32,6 +33,53 @@ const {
   submitConfig,
   toggleConfigFlag
 } = useSystemConfig()
+
+const {
+  dataStats,
+  isLoadingStats,
+  isExportingConfig,
+  isImportingConfig,
+  isExportingData,
+  isRestoringData,
+  exportConfig,
+  importConfig,
+  exportData,
+  restoreData
+} = useBackupTools({
+  refreshConfig,
+  applyDefaultTheme: applyDefaultTheme ?? undefined
+})
+
+const configFileInput = ref<HTMLInputElement | null>(null)
+const dataFileInput = ref<HTMLInputElement | null>(null)
+
+const dataStatsText = computed(() => {
+  if (!dataStats.value) return ''
+  const stats = dataStats.value
+  return t('manage.settings.backup.dataStats', {
+    db: formatFileSize(stats.db_size),
+    files: formatFileSize(stats.files_size),
+    count: stats.files_count,
+    local: formatFileSize(stats.local_share_size),
+    free: formatFileSize(stats.free_space)
+  })
+})
+
+const handleConfigFileChange = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  await importConfig(file)
+}
+
+const handleDataFileChange = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  await restoreData(file)
+}
 
 const updateAllowedFileTypes = (event: Event) => {
   const target = event.target as HTMLInputElement
@@ -81,6 +129,8 @@ const fileSizeUnitOptions = computed(() => [
 ])
 const codeGenerateOptions = computed(() => [
   { value: 'number', label: t('manage.settings.codeGenerateNumber') },
+  { value: 'letter', label: t('manage.settings.codeGenerateLetter') },
+  { value: 'lower', label: t('manage.settings.codeGenerateLower') },
   { value: 'secret', label: t('manage.settings.codeGenerateSecret') }
 ])
 const saveTimeUnitOptions = computed<Array<{ value: SaveTimeUnit; label: string }>>(() => [
@@ -119,7 +169,10 @@ const setS3AddressingStyle = (value: string | number) => {
   config.value.s3_addressing_style = String(value)
 }
 const setCodeGenerateType = (value: string | number) => {
-  config.value.code_generate_type = value === 'number' ? 'number' : 'secret'
+  const next = String(value)
+  if (next === 'number' || next === 'letter' || next === 'lower' || next === 'secret') {
+    config.value.code_generate_type = next
+  }
 }
 const setSizeUnit = (value: string | number) => {
   const next = String(value)
@@ -174,8 +227,13 @@ const headerConfig = computed(() => ({
       loading: isSaving.value,
       disabled: !isDirty.value || isRefreshing.value,
       onClick: (): void => {
+        const beforeTheme = `${config.value.default_theme_mode}|${config.value.default_theme_skin}|${config.value.force_default_theme}`
         void submitConfig().then((saved) => {
-          if (saved && config.value.force_default_theme === 1) applyDefaultTheme?.()
+          if (!saved) return
+          const afterTheme = `${config.value.default_theme_mode}|${config.value.default_theme_skin}|${config.value.force_default_theme}`
+          if (config.value.force_default_theme === 1 || afterTheme !== beforeTheme) {
+            applyDefaultTheme?.()
+          }
         })
       }
     }
@@ -1031,6 +1089,129 @@ onMounted(() => {
               v-model="config.error_count"
               :label="t('manage.settings.errorCountLimit')"
               :suffix="t('common.times')"
+            />
+          </div>
+        </div>
+
+        <!-- 参数配置备份与恢复 -->
+        <div class="mt-8">
+          <h3
+            class="text-lg font-medium mb-2"
+            :class="[isDarkMode ? 'text-white' : 'text-zinc-800']"
+          >
+            {{ t('manage.settings.backup.configTitle') }}
+          </h3>
+          <p class="mb-4 text-sm" :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']">
+            {{ t('manage.settings.backup.configHelp') }}
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              :disabled="isExportingConfig || isImportingConfig"
+              class="inline-flex items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+              :class="[
+                isDarkMode
+                  ? 'border-white/10 bg-white/[0.06] text-zinc-100 hover:bg-white/10'
+                  : 'border-zinc-200/80 bg-white/80 text-zinc-800 hover:bg-zinc-50'
+              ]"
+              @click="exportConfig"
+            >
+              <DownloadIcon class="h-4 w-4" />
+              {{
+                isExportingConfig
+                  ? t('manage.settings.backup.exportingConfig')
+                  : t('manage.settings.backup.exportConfig')
+              }}
+            </button>
+            <button
+              type="button"
+              :disabled="isImportingConfig || isExportingConfig"
+              class="inline-flex items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+              :class="[
+                isDarkMode
+                  ? 'border-white/10 bg-white/[0.06] text-zinc-100 hover:bg-white/10'
+                  : 'border-zinc-200/80 bg-white/80 text-zinc-800 hover:bg-zinc-50'
+              ]"
+              @click="configFileInput?.click()"
+            >
+              <UploadIcon class="h-4 w-4" />
+              {{
+                isImportingConfig
+                  ? t('manage.settings.backup.importingConfig')
+                  : t('manage.settings.backup.importConfig')
+              }}
+            </button>
+            <input
+              ref="configFileInput"
+              type="file"
+              accept=".json,application/json"
+              class="hidden"
+              @change="handleConfigFileChange"
+            />
+          </div>
+        </div>
+
+        <!-- 文件数据备份与恢复 -->
+        <div class="mt-8">
+          <h3
+            class="text-lg font-medium mb-2"
+            :class="[isDarkMode ? 'text-white' : 'text-zinc-800']"
+          >
+            {{ t('manage.settings.backup.dataTitle') }}
+          </h3>
+          <p class="mb-2 text-sm" :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']">
+            {{ t('manage.settings.backup.dataHelp') }}
+          </p>
+          <p class="mb-4 text-xs" :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']">
+            {{
+              isLoadingStats
+                ? t('common.loading')
+                : dataStatsText || t('manage.settings.backup.dataStatsUnavailable')
+            }}
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              :disabled="isExportingData || isRestoringData"
+              class="inline-flex items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+              :class="[
+                isDarkMode
+                  ? 'border-white/10 bg-white/[0.06] text-zinc-100 hover:bg-white/10'
+                  : 'border-zinc-200/80 bg-white/80 text-zinc-800 hover:bg-zinc-50'
+              ]"
+              @click="exportData"
+            >
+              <DownloadIcon class="h-4 w-4" />
+              {{
+                isExportingData
+                  ? t('manage.settings.backup.exportingData')
+                  : t('manage.settings.backup.exportData')
+              }}
+            </button>
+            <button
+              type="button"
+              :disabled="isRestoringData || isExportingData"
+              class="inline-flex items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+              :class="[
+                isDarkMode
+                  ? 'border-amber-400/30 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20'
+                  : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+              ]"
+              @click="dataFileInput?.click()"
+            >
+              <UploadIcon class="h-4 w-4" />
+              {{
+                isRestoringData
+                  ? t('manage.settings.backup.restoringData')
+                  : t('manage.settings.backup.importData')
+              }}
+            </button>
+            <input
+              ref="dataFileInput"
+              type="file"
+              accept=".zip,application/zip"
+              class="hidden"
+              @change="handleDataFileChange"
             />
           </div>
         </div>

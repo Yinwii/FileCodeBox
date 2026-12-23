@@ -1,4 +1,5 @@
 export { useAdminFiles } from './useAdminFiles'
+export { useBackupTools } from './useBackupTools'
 export { useAdminLogin } from './useAdminLogin'
 export { useAdminSession } from './useAdminSession'
 export { useAppShell } from './useAppShell'

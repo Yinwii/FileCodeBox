@@ -2,13 +2,26 @@
 # @Author  : Lan
 # @File    : views.py
 # @Software: PyCharm
+import asyncio
 import datetime
+import json
+import shutil
 from typing import Any
 from collections import Counter
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse, Response
+from starlette.background import BackgroundTask
 from apps.admin.services import FileService, ConfigService, LocalFileService
+from apps.admin.backup import (
+    build_config_export,
+    build_data_backup_archive,
+    collect_data_stats,
+    config_export_filename,
+    extract_config_import_payload,
+    restore_data_archive,
+)
 from apps.admin.dependencies import (
     admin_required,
     get_admin_session,
@@ -551,6 +564,111 @@ async def update_config(
         meta={"fields": sorted(data.keys())},
     )
     return APIResponse()
+
+
+@admin_api.get("/config/export")
+async def export_config(
+    file_service: FileService = Depends(get_file_service),
+):
+    payload = await build_config_export()
+    content = json.dumps(payload, ensure_ascii=False, indent=2)
+    headers = {
+        "Content-Disposition": f'attachment; filename="{config_export_filename()}"',
+        "Cache-Control": "no-store",
+    }
+    await file_service.record_admin_activity(
+        action="config.export",
+        target_type="config",
+        target_name="system",
+        count=1,
+        meta={"fields": sorted(payload.get("config", {}).keys())},
+    )
+    return Response(
+        content=content,
+        media_type="application/json; charset=utf-8",
+        headers=headers,
+    )
+
+
+@admin_api.post("/config/import")
+async def import_config(
+    data: dict,
+    config_service: ConfigService = Depends(get_config_service),
+    file_service: FileService = Depends(get_file_service),
+):
+    payload = extract_config_import_payload(data)
+    previous_admin_token = str(settings.admin_token or "")
+    await config_service.update_config(payload)
+    password_changed = str(settings.admin_token or "") != previous_admin_token
+    await file_service.record_admin_activity(
+        action="config.import",
+        target_type="config",
+        target_name="system",
+        count=1,
+        meta={
+            "fields": sorted(payload.keys()),
+            "password_changed": password_changed,
+        },
+    )
+    return APIResponse(
+        detail={
+            "imported_fields": len(payload),
+            "password_changed": password_changed,
+        }
+    )
+
+
+@admin_api.get("/data/stats")
+async def data_stats():
+    return APIResponse(detail=await collect_data_stats())
+
+
+@admin_api.get("/data/export")
+async def export_data(
+    file_service: FileService = Depends(get_file_service),
+):
+    archive_path, filename, manifest = await asyncio.to_thread(
+        build_data_backup_archive
+    )
+    await file_service.record_admin_activity(
+        action="data.export",
+        target_type="data",
+        target_name="backup",
+        count=1,
+        meta={
+            "files_count": manifest.get("files_count", 0),
+            "files_bytes": manifest.get("files_bytes", 0),
+        },
+    )
+    background = BackgroundTask(shutil.rmtree, str(archive_path.parent), True)
+    return FileResponse(
+        path=str(archive_path),
+        media_type="application/zip",
+        filename=filename,
+        headers={"Cache-Control": "no-store"},
+        background=background,
+    )
+
+
+@admin_api.post("/data/import")
+async def import_data(
+    file: UploadFile = File(...),
+    file_service: FileService = Depends(get_file_service),
+):
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="请选择要恢复的数据备份文件")
+    result = await restore_data_archive(file.file, getattr(file, "size", 0) or 0)
+    await file_service.record_admin_activity(
+        action="data.import",
+        target_type="data",
+        target_name=file.filename,
+        count=1,
+        meta={
+            "files_count": result.get("files_count", 0),
+            "storage_path": result.get("storage_path", ""),
+        },
+    )
+    return APIResponse(detail=result)
 
 
 @admin_api.get("/file/download")
