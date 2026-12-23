@@ -11,11 +11,11 @@ from fastapi import APIRouter, HTTPException, Request, UploadFile
 from starlette.datastructures import Headers
 from starlette.responses import JSONResponse, Response
 
-from apps.base.auth import _require_admin_payload
+from apps.base.auth import _require_admin_payload, is_admin_authorization
 from apps.base.file_validation import validate_file_type, validate_upload_file
 from apps.base.services import FileUploadService, validate_file_size
 from apps.base.utils import ip_limit, validate_expire_style
-from core.settings import settings
+from core.settings import get_upload_size_limit, settings
 from core.utils import sanitize_filename
 
 router = APIRouter(tags=["MCP"])
@@ -60,9 +60,10 @@ def _validate_origin(request: Request) -> None:
 
 
 async def _read_limited_body(request: Request) -> bytes:
+    max_upload_size = max(get_upload_size_limit(True), get_upload_size_limit(False))
     max_size = min(
         MAX_MCP_BODY_BYTES,
-        max(1024 * 1024, int(settings.upload_size * 4 / 3) + 256 * 1024),
+        max(1024 * 1024, int(max_upload_size * 4 / 3) + 256 * 1024),
     )
     declared_size = request.headers.get("content-length")
     if declared_size:
@@ -126,8 +127,12 @@ def _share_result(request: Request, code: str, name: str) -> dict:
 
 async def _call_tool(request: Request, tool_name: str, arguments: dict) -> dict:
     authorization = request.headers.get("authorization", "")
+    is_admin = False
     if settings.mcp_require_token or not settings.open_upload:
         _require_admin_payload(authorization)
+        is_admin = True
+    elif authorization:
+        is_admin = is_admin_authorization(authorization)
     ip = ip_limit["upload"](request)
 
     if tool_name == "share_text":
@@ -160,7 +165,7 @@ async def _call_tool(request: Request, tool_name: str, arguments: dict) -> dict:
         safe_name = await sanitize_filename(filename.rsplit("/", 1)[-1].rsplit("\\", 1)[-1])
         validate_file_type(safe_name, content_type)
         upload = UploadFile(filename=safe_name, file=io.BytesIO(content), size=len(content), headers=Headers({"content-type": content_type}))
-        size = await validate_file_size(upload, settings.upload_size)
+        size = await validate_file_size(upload, get_upload_size_limit(is_admin))
         await validate_upload_file(upload)
         expire_value = int(arguments.get("expire_value", 1))
         expire_style = str(arguments.get("expire_style", "day"))

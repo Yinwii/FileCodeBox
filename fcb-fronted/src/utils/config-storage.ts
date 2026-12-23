@@ -3,6 +3,8 @@ import type { ConfigState, SystemConfig } from '@/types'
 
 export type PublicConfig = SystemConfig & {
   upload_size: number
+  guest_upload_size?: number
+  admin_upload_size?: number
   allowed_file_types?: string[]
   expire_style: string[]
   code_generate_type?: 'number' | 'secret'
@@ -30,6 +32,8 @@ type PublicConfigInput = Omit<Partial<ConfigState>, 'show_admin_addr'> & {
 export const DEFAULT_PUBLIC_CONFIG: PublicConfig = {
   ...DEFAULT_CONFIG,
   upload_size: FILE_SIZE_LIMITS.MAX_FILE_SIZE,
+  guest_upload_size: 0,
+  admin_upload_size: 0,
   allowed_file_types: ['*'],
   expire_style: ['day'],
   code_generate_type: 'secret',
@@ -58,6 +62,8 @@ export const DEFAULT_CONFIG_STATE: ConfigState = {
   notify_content: '',
   open_upload: DEFAULT_PUBLIC_CONFIG.open_upload,
   upload_size: DEFAULT_PUBLIC_CONFIG.upload_size,
+  guest_upload_size: 0,
+  admin_upload_size: 0,
   allowed_file_types: DEFAULT_PUBLIC_CONFIG.allowed_file_types,
   storage_path: '',
   storage_limit: 0,
@@ -128,6 +134,8 @@ export function toPublicConfig(
     name: config.name,
     description: config.description,
     upload_size: config.upload_size,
+    guest_upload_size: config.guest_upload_size,
+    admin_upload_size: config.admin_upload_size,
     allowed_file_types,
     expire_style: config.expire_style,
     code_generate_type: config.code_generate_type,

@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import Request
 from fastapi.responses import HTMLResponse
 
-from core.settings import DEFAULT_CONFIG, settings
+from core.settings import DEFAULT_CONFIG, get_upload_size_limit, settings
 from core.version import APP_VERSION
 
 
@@ -477,6 +477,8 @@ def build_public_config() -> dict:
         "description": settings.description,
         "explain": settings.page_explain,
         "upload_size": settings.upload_size,
+        "guest_upload_size": get_upload_size_limit(False),
+        "admin_upload_size": get_upload_size_limit(True),
         "allowed_file_types": settings.allowed_file_types,
         "expire_style": settings.expire_style,
         "enable_chunk": settings.enable_chunk,

@@ -51,6 +51,8 @@ class ConfigService:
         "upload_count",
         "upload_minute",
         "upload_size",
+        "guest_upload_size",
+        "admin_upload_size",
         "webdav_proxy",
     }
     FLOAT_FIELDS = {"opacity"}
@@ -117,6 +119,13 @@ class ConfigService:
                 status_code=400,
                 detail="storage_limit 不能小于 0",
             )
+
+        for role_key in ("guest_upload_size", "admin_upload_size"):
+            if int(next_config.get(role_key, 0)) < 0:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"{role_key} 不能小于 0",
+                )
 
         if next_config.get("default_theme_skin") not in ("default", "clone"):
             raise HTTPException(

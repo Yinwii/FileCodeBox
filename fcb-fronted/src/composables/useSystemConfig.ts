@@ -39,6 +39,10 @@ export function useSystemConfig() {
   const sizeUnit = ref<FileSizeUnit>('MB')
   const storage_limit = ref(0)
   const storageLimitUnit = ref<FileSizeUnit>('GB')
+  const guestUploadSize = ref(0)
+  const guestUploadSizeUnit = ref<FileSizeUnit>('KB')
+  const adminUploadSize = ref(0)
+  const adminUploadSizeUnit = ref<FileSizeUnit>('KB')
   const saveTime = ref(1)
   const saveTimeUnit = ref<SaveTimeUnit>('天')
   const adminSessionDays = ref(30)
@@ -54,6 +58,14 @@ export function useSystemConfig() {
     payload.admin_session_expire = Math.round(adminSessionDays.value * SECONDS_PER_DAY)
     payload.storage_limit =
       storage_limit.value === 0 ? 0 : fileSizeFormToBytes(storage_limit.value, storageLimitUnit.value)
+    payload.guest_upload_size =
+      guestUploadSize.value > 0
+        ? fileSizeFormToBytes(guestUploadSize.value, guestUploadSizeUnit.value)
+        : 0
+    payload.admin_upload_size =
+      adminUploadSize.value > 0
+        ? fileSizeFormToBytes(adminUploadSize.value, adminUploadSizeUnit.value)
+        : 0
 
     if (!payload.admin_token) {
       delete payload.admin_token
@@ -185,6 +197,14 @@ export function useSystemConfig() {
     storage_limit.value = storageLimitForm.value
     storageLimitUnit.value = storageLimitForm.unit
 
+    const guestUploadForm = bytesToFileSizeForm(nextConfig.guest_upload_size || 0)
+    guestUploadSize.value = guestUploadForm.value
+    guestUploadSizeUnit.value = guestUploadForm.unit
+
+    const adminUploadForm = bytesToFileSizeForm(nextConfig.admin_upload_size || 0)
+    adminUploadSize.value = adminUploadForm.value
+    adminUploadSizeUnit.value = adminUploadForm.unit
+
     const saveTimeForm = secondsToSaveTimeForm(nextConfig.max_save_seconds)
     saveTime.value = saveTimeForm.value
     saveTimeUnit.value = saveTimeForm.unit
@@ -244,6 +264,10 @@ export function useSystemConfig() {
     sizeUnit,
     storage_limit,
     storageLimitUnit,
+    guestUploadSize,
+    guestUploadSizeUnit,
+    adminUploadSize,
+    adminUploadSizeUnit,
     saveTime,
     saveTimeUnit,
     adminSessionDays,

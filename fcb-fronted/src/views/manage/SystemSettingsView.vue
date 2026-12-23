@@ -21,6 +21,10 @@ const {
   sizeUnit,
   storage_limit,
   storageLimitUnit,
+  guestUploadSize,
+  guestUploadSizeUnit,
+  adminUploadSize,
+  adminUploadSizeUnit,
   saveTime,
   saveTimeUnit,
   adminSessionDays,
@@ -133,6 +137,18 @@ const setStorageLimitUnit = (value: string | number) => {
   const next = String(value)
   if (next === 'KB' || next === 'MB' || next === 'GB') {
     storageLimitUnit.value = next
+  }
+}
+const setGuestUploadSizeUnit = (value: string | number) => {
+  const next = String(value)
+  if (next === 'KB' || next === 'MB' || next === 'GB') {
+    guestUploadSizeUnit.value = next
+  }
+}
+const setAdminUploadSizeUnit = (value: string | number) => {
+  const next = String(value)
+  if (next === 'KB' || next === 'MB' || next === 'GB') {
+    adminUploadSizeUnit.value = next
   }
 }
 
@@ -783,6 +799,68 @@ onMounted(() => {
                   @update:model-value="setSizeUnit"
                 />
               </div>
+            </div>
+
+            <div class="space-y-2">
+              <label
+                class="block text-sm font-medium"
+                :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+              >
+                {{ t('manage.settings.guestUploadSize') }}
+              </label>
+              <div class="flex items-center space-x-2">
+                <input
+                  type="number"
+                  min="0"
+                  v-model.number="guestUploadSize"
+                  class="w-24 rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none"
+                  :class="[
+                    isDarkMode
+                      ? 'border-white/10 bg-zinc-950/45 text-white placeholder-zinc-500 hover:border-white/20'
+                      : 'border-zinc-200/80 bg-white/80 text-zinc-950 placeholder-zinc-400 hover:border-zinc-300'
+                  ]"
+                />
+                <ModernSelect
+                  :model-value="guestUploadSizeUnit"
+                  :options="fileSizeUnitOptions"
+                  class="w-24"
+                  @update:model-value="setGuestUploadSizeUnit"
+                />
+              </div>
+              <p class="text-xs" :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']">
+                {{ t('manage.settings.roleUploadSizeHelp') }}
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <label
+                class="block text-sm font-medium"
+                :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+              >
+                {{ t('manage.settings.adminUploadSize') }}
+              </label>
+              <div class="flex items-center space-x-2">
+                <input
+                  type="number"
+                  min="0"
+                  v-model.number="adminUploadSize"
+                  class="w-24 rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none"
+                  :class="[
+                    isDarkMode
+                      ? 'border-white/10 bg-zinc-950/45 text-white placeholder-zinc-500 hover:border-white/20'
+                      : 'border-zinc-200/80 bg-white/80 text-zinc-950 placeholder-zinc-400 hover:border-zinc-300'
+                  ]"
+                />
+                <ModernSelect
+                  :model-value="adminUploadSizeUnit"
+                  :options="fileSizeUnitOptions"
+                  class="w-24"
+                  @update:model-value="setAdminUploadSizeUnit"
+                />
+              </div>
+              <p class="text-xs" :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']">
+                {{ t('manage.settings.roleUploadSizeHelp') }}
+              </p>
             </div>
 
             <div class="space-y-2 md:col-span-2">

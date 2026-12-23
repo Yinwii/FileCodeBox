@@ -129,6 +129,22 @@ def _require_admin_payload(authorization: str) -> dict:
     return payload
 
 
+def is_admin_authorization(authorization: str | None) -> bool:
+    """判断请求头里的 Bearer Token 是否为有效的管理员会话（无效或缺失视为游客）。"""
+    if not authorization or not authorization.startswith("Bearer "):
+        return False
+    try:
+        _require_admin_payload(authorization)
+    except HTTPException:
+        return False
+    return True
+
+
+async def get_upload_is_admin(authorization: str = Header(default=None)) -> bool:
+    """上传端点依赖：携带有效管理员 Token 记为管理员，否则记为游客。"""
+    return is_admin_authorization(authorization)
+
+
 async def share_required_login(authorization: str = Header(default=None)):
     """
     验证分享上传权限

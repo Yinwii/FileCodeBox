@@ -40,6 +40,8 @@ export interface ConfigState {
   notify_content: string
   open_upload: number
   upload_size: number
+  guest_upload_size: number
+  admin_upload_size: number
   allowed_file_types: string[]
   storage_path: string
   storage_limit: number

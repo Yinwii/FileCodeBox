@@ -13,7 +13,7 @@ from starlette import status
 from starlette.responses import Response
 from tortoise.expressions import Case, F, Q, When
 
-from apps.base.auth import share_required_login
+from apps.base.auth import get_upload_is_admin, share_required_login
 from apps.base.models import FileCodes, UploadChunk, PresignUploadSession
 from apps.base.quota import release_storage, reserve_storage
 from apps.base.services import (
@@ -40,7 +40,7 @@ from apps.base.utils import (
 )
 from apps.base.local_share import is_local_ref
 from core.response import APIResponse
-from core.settings import settings
+from core.settings import get_upload_size_limit, settings
 from core.storage import storages, FileStorageInterface
 from core.utils import (
     chunk_byte_count,
@@ -84,8 +84,9 @@ async def share_file(
     expire_style: str = Form(default="day"),
     file: UploadFile = File(...),
     ip: str = Depends(ip_limit["upload"]),
+    is_admin: bool = Depends(get_upload_is_admin),
 ):
-    file_size = await validate_file_size(file, settings.upload_size)
+    file_size = await validate_file_size(file, get_upload_size_limit(is_admin))
     await validate_upload_file(file)
     validate_expire_style(expire_style)
     detail = await FileUploadService.create_file_share(
@@ -294,13 +295,17 @@ async def parse_complete_upload(request: Request) -> CompleteUploadModel:
 
 
 @chunk_api.post("/upload/init/", dependencies=[Depends(share_required_login)])
-async def init_chunk_upload(data: InitChunkUploadModel = Depends(parse_init_chunk_upload)):
+async def init_chunk_upload(
+    data: InitChunkUploadModel = Depends(parse_init_chunk_upload),
+    is_admin: bool = Depends(get_upload_is_admin),
+):
     safe_file_name = await sanitize_filename(unquote(data.file_name or ""))
     validate_file_type(safe_file_name)
     if data.file_size < 0 or data.chunk_size <= 0:
         raise HTTPException(400, "无效的文件大小或分片大小")
-    if data.file_size > settings.upload_size:
-        max_size_mb = settings.upload_size / (1024 * 1024)
+    max_upload_size = get_upload_size_limit(is_admin)
+    if data.file_size > max_upload_size:
+        max_size_mb = max_upload_size / (1024 * 1024)
         raise HTTPException(
             status_code=403, detail=f"文件大小超过限制，最大为 {max_size_mb:.2f} MB"
         )
@@ -385,6 +390,7 @@ async def upload_chunk(
     upload_id: str,
     chunk_index: int,
     chunk: UploadFile = File(...),
+    is_admin: bool = Depends(get_upload_is_admin),
 ):
     # 获取上传会话信息
     chunk_info = await UploadChunk.filter(upload_id=upload_id, chunk_index=-1).first()
@@ -392,8 +398,9 @@ async def upload_chunk(
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="上传会话不存在")
     if chunk_info.completed:
         raise HTTPException(409, "上传会话已完成，仅待清理")
-    if chunk_info.file_size > settings.upload_size:
-        max_size_mb = settings.upload_size / (1024 * 1024)
+    max_upload_size = get_upload_size_limit(is_admin)
+    if chunk_info.file_size > max_upload_size:
+        max_size_mb = max_upload_size / (1024 * 1024)
         raise HTTPException(
             status_code=403, detail=f"文件大小超过限制，最大为 {max_size_mb:.2f} MB"
         )
@@ -519,6 +526,7 @@ async def complete_upload(
     upload_id: str,
     data: CompleteUploadModel = Depends(parse_complete_upload),
     ip: str = Depends(ip_limit["upload"]),
+    is_admin: bool = Depends(get_upload_is_admin),
 ):
     # 获取上传基本信息
     chunk_info = await UploadChunk.filter(upload_id=upload_id, chunk_index=-1).first()
@@ -528,7 +536,11 @@ async def complete_upload(
         raise HTTPException(409, "上传会话已完成，仅待清理")
     validate_expire_style(data.expire_style)
     detail = await FileUploadService.complete_chunked_upload(
-        upload_id, chunk_info, data.expire_value, data.expire_style
+        upload_id,
+        chunk_info,
+        data.expire_value,
+        data.expire_style,
+        max_size=get_upload_size_limit(is_admin),
     )
     ip_limit["upload"].add_ip(ip)
     return APIResponse(detail=detail)
@@ -564,14 +576,17 @@ async def _get_valid_session(
 
 @presign_api.post("/upload/init", dependencies=[Depends(share_required_login)])
 async def presign_upload_init(
-    data: PresignUploadInitRequest, ip: str = Depends(ip_limit["upload"])
+    data: PresignUploadInitRequest,
+    ip: str = Depends(ip_limit["upload"]),
+    is_admin: bool = Depends(get_upload_is_admin),
 ):
     """初始化预签名上传，S3返回直传URL，其他存储返回代理URL"""
     validate_file_type(data.file_name)
-    if data.file_size > settings.upload_size:
+    max_upload_size = get_upload_size_limit(is_admin)
+    if data.file_size > max_upload_size:
         raise HTTPException(
             403,
-            f"文件大小超过限制，最大为 {settings.upload_size / (1024 * 1024):.2f} MB",
+            f"文件大小超过限制，最大为 {max_upload_size / (1024 * 1024):.2f} MB",
         )
     validate_expire_style(data.expire_style)
 
@@ -624,11 +639,16 @@ async def presign_upload_init(
     "/upload/proxy/{upload_id}", dependencies=[Depends(share_required_login)]
 )
 async def presign_upload_proxy(
-    upload_id: str, file: UploadFile = File(...), ip: str = Depends(ip_limit["upload"])
+    upload_id: str,
+    file: UploadFile = File(...),
+    ip: str = Depends(ip_limit["upload"]),
+    is_admin: bool = Depends(get_upload_is_admin),
 ):
     """代理模式上传，服务器转存到存储后端"""
     session = await _get_valid_session(upload_id, expected_mode="proxy")
-    code = await FileUploadService.commit_proxy_upload(session, file)
+    code = await FileUploadService.commit_proxy_upload(
+        session, file, max_size=get_upload_size_limit(is_admin)
+    )
     ip_limit["upload"].add_ip(ip)
     return APIResponse(detail={"code": code, "name": session.file_name})
 
@@ -636,10 +656,16 @@ async def presign_upload_proxy(
 @presign_api.post(
     "/upload/confirm/{upload_id}", dependencies=[Depends(share_required_login)]
 )
-async def presign_upload_confirm(upload_id: str, ip: str = Depends(ip_limit["upload"])):
+async def presign_upload_confirm(
+    upload_id: str,
+    ip: str = Depends(ip_limit["upload"]),
+    is_admin: bool = Depends(get_upload_is_admin),
+):
     """直传确认，客户端完成S3直传后调用获取分享码"""
     session = await _get_valid_session(upload_id, expected_mode="direct")
-    code = await FileUploadService.confirm_direct_upload(session)
+    code = await FileUploadService.confirm_direct_upload(
+        session, max_size=get_upload_size_limit(is_admin)
+    )
     ip_limit["upload"].add_ip(ip)
     return APIResponse(detail={"code": code, "name": session.file_name})
 

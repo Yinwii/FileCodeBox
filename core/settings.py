@@ -51,6 +51,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "open_upload": 1,
     "mcp_require_token": 0,
     "upload_size": 1024 * 1024 * 10,
+    "guest_upload_size": 0,
+    "admin_upload_size": 0,
     "allowed_file_types": ["*"],
     "expire_style": ["day", "hour", "minute", "forever", "count"],
     "code_generate_type": "secret",
@@ -130,3 +132,17 @@ class Settings:
 
 
 settings = Settings(DEFAULT_CONFIG)
+
+
+def get_upload_size_limit(is_admin: bool) -> int:
+    """单文件大小上限：优先使用对应角色的独立上限（>0），否则回退到全局 upload_size。"""
+    try:
+        global_limit = max(0, int(getattr(settings, "upload_size", 0) or 0))
+    except (TypeError, ValueError):
+        global_limit = 0
+    key = "admin_upload_size" if is_admin else "guest_upload_size"
+    try:
+        role_limit = int(getattr(settings, key, 0) or 0)
+    except (TypeError, ValueError):
+        role_limit = 0
+    return role_limit if role_limit > 0 else global_limit

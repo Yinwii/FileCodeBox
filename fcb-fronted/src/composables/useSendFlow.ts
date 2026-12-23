@@ -22,6 +22,12 @@ export function useSendFlow() {
   const configStore = useConfigStore()
   const fileDataStore = useFileDataStore()
   const config = computed(() => configStore.config)
+  const effectiveUploadSize = computed(() => {
+    const roleLimit = adminStore.hasToken
+      ? config.value.admin_upload_size
+      : config.value.guest_upload_size
+    return roleLimit && roleLimit > 0 ? roleLimit : config.value.upload_size
+  })
   const sendType = ref<SendType>('file')
   const selectedFile = ref<File | null>(null)
   const selectedFiles = ref<File[]>([])
@@ -40,7 +46,7 @@ export function useSendFlow() {
   const sendRecords = computed(() => fileDataStore.shareData)
   const uploadDescription = computed(() =>
     t('send.uploadArea.descriptionWithLimit', {
-      size: getStorageUnit(config.value.upload_size)
+      size: getStorageUnit(effectiveUploadSize.value)
     })
   )
   const allowedFileTypes = computed(() => {
@@ -126,9 +132,9 @@ export function useSendFlow() {
   }
 
   const checkFileSize = (file: File) => {
-    if (file.size > config.value.upload_size) {
+    if (file.size > effectiveUploadSize.value) {
       alertStore.showAlert(
-        t('send.messages.fileSizeExceeded', { size: getStorageUnit(config.value.upload_size) }),
+        t('send.messages.fileSizeExceeded', { size: getStorageUnit(effectiveUploadSize.value) }),
         'error'
       )
       selectedFile.value = null

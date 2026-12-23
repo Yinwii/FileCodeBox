@@ -204,7 +204,11 @@ class FileUploadService:
 
     @staticmethod
     async def complete_chunked_upload(
-        upload_id: str, chunk_info: UploadChunk, expire_value: int, expire_style: str
+        upload_id: str,
+        chunk_info: UploadChunk,
+        expire_value: int,
+        expire_style: str,
+        max_size: int | None = None,
     ) -> dict[str, str]:
         """分片合并：配额 → 完整性/大小校验 → 合并 → 建分享记录 → 清理分片。
 
@@ -225,7 +229,8 @@ class FileUploadService:
             raise HTTPException(400, "分片不完整")
 
         # 合并时存储层也会校验每片的字节数，包括升级前已上传的分片。
-        if chunk_info.file_size > settings.upload_size:
+        upload_limit = settings.upload_size if max_size is None else max_size
+        if chunk_info.file_size > upload_limit:
             save_path = chunk_info.save_path
             cleanup_succeeded = True
             if save_path:
@@ -241,7 +246,7 @@ class FileUploadService:
             if cleanup_succeeded:
                 await UploadChunk.filter(upload_id=upload_id).delete()
             await release_storage(f"chunk:{upload_id}")
-            max_size_mb = settings.upload_size / (1024 * 1024)
+            max_size_mb = upload_limit / (1024 * 1024)
             raise HTTPException(
                 403, f"实际上传大小超过限制，最大为 {max_size_mb:.2f} MB"
             )
@@ -311,7 +316,9 @@ class FileUploadService:
 
     @staticmethod
     async def commit_proxy_upload(
-        session: PresignUploadSession, file: UploadFile
+        session: PresignUploadSession,
+        file: UploadFile,
+        max_size: int | None = None,
     ) -> str:
         """预签名代理上传：配额 → 大小/类型/一致性校验 → 转存 → 建记录 → 会话清理。
 
@@ -323,7 +330,13 @@ class FileUploadService:
             ttl_seconds=PRESIGN_SESSION_EXPIRES,
         )
 
-        file_size = await validate_file_size(file, settings.upload_size)
+        upload_limit = settings.upload_size if max_size is None else max_size
+        if session.file_size > upload_limit:
+            raise HTTPException(
+                403,
+                f"文件大小超过限制，最大为 {upload_limit / (1024 * 1024):.2f} MB",
+            )
+        file_size = await validate_file_size(file, upload_limit)
         await validate_upload_file(file)
         if abs(file_size - session.file_size) > 1024:
             raise HTTPException(400, "文件大小与声明不符")
@@ -357,11 +370,31 @@ class FileUploadService:
         return code
 
     @staticmethod
-    async def confirm_direct_upload(session: PresignUploadSession) -> str:
+    async def confirm_direct_upload(
+        session: PresignUploadSession, max_size: int | None = None
+    ) -> str:
         """预签名直传确认：配额 → 文件存在性 → 建记录 → 会话清理。
 
         预留失败说明配额已耗尽，此时清理远端临时文件与会话后原样抛出。
         """
+        upload_limit = settings.upload_size if max_size is None else max_size
+        if session.file_size > upload_limit:
+            storage = FileUploadService._storage()
+            try:
+                if await storage.file_exists(session.save_path):
+                    await storage.delete_file(
+                        StoredFile(
+                            file_path=os.path.dirname(session.save_path),
+                            uuid_file_name=os.path.basename(session.save_path),
+                        )
+                    )
+            finally:
+                await session.delete()
+                await release_storage(f"presign:{session.upload_id}")
+            raise HTTPException(
+                403,
+                f"文件大小超过限制，最大为 {upload_limit / (1024 * 1024):.2f} MB",
+            )
         try:
             await reserve_storage(
                 f"presign:{session.upload_id}",

@@ -241,6 +241,9 @@ export default {
       uploadCountLimit: 'Max Files Allowed (within the time window)',
       files: 'files',
       fileSizeLimit: 'Max File Size',
+      guestUploadSize: 'Guest Max File Size',
+      adminUploadSize: 'Admin Max File Size',
+      roleUploadSizeHelp: 'Set to 0 to follow Max File Size. Role-specific limits apply to guests and admins separately.',
       allowedFileTypes: 'Allowed File Types',
       allowedFileTypesPlaceholder: '* or .rar, .zip, image/*',
       allowedFileTypesHelp:
@@ -811,6 +814,9 @@ export default {
       uploadCountLimit: 'Max Files Allowed (within the time window)',
       files: 'files',
       fileSizeLimit: 'Max File Size',
+      guestUploadSize: 'Guest Max File Size',
+      adminUploadSize: 'Admin Max File Size',
+      roleUploadSizeHelp: 'Set to 0 to follow Max File Size. Role-specific limits apply to guests and admins separately.',
       allowedFileTypes: 'Allowed File Types',
       allowedFileTypesPlaceholder: '* or .rar, .zip, image/*',
       allowedFileTypesHelp:
