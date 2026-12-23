@@ -10,7 +10,16 @@ import { useAdminStore } from '@/stores/adminStore'
 export function useAppShell() {
   const route = useRoute()
   const router = useRouter()
-  const { isDarkMode, themeMode, themeSkin, setThemeMode, setThemeSkin, toggleTheme, initTheme } = useTheme()
+  const {
+    isDarkMode,
+    themeMode,
+    themeSkin,
+    setThemeMode,
+    setThemeSkin,
+    toggleTheme,
+    initTheme,
+    applyDefaultTheme
+  } = useTheme()
   const { isLoading, setupRouteLoading } = useRouteLoading(router)
   const { syncPublicConfig } = usePublicConfigBootstrap()
   const adminStore = useAdminStore()
@@ -56,12 +65,16 @@ export function useAppShell() {
     window.location.assign(setupPath)
   }
 
-  onMounted(() => {
-    cleanupThemeListener = initTheme()
+  onMounted(async () => {
     setupRouteLoading()
     window.addEventListener(AUTH_EVENTS.UNAUTHORIZED, handleUnauthorized)
     window.addEventListener(AUTH_EVENTS.SETUP_REQUIRED, handleSetupRequired)
-    void syncPublicConfig()
+    try {
+      await syncPublicConfig()
+    } catch {
+      // 配置接口不可用时回退到本地缓存配置
+    }
+    cleanupThemeListener = initTheme()
   })
 
   onUnmounted(() => {
@@ -75,6 +88,7 @@ export function useAppShell() {
   provide('themeSkin', themeSkin)
   provide('setThemeMode', setThemeMode)
   provide('setThemeSkin', setThemeSkin)
+  provide('applyDefaultTheme', applyDefaultTheme)
   provide('toggleTheme', toggleTheme)
   provide('isLoading', isLoading)
 

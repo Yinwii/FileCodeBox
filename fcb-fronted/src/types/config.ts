@@ -65,6 +65,9 @@ export interface ConfigState {
   error_count: number
   s3_proxy: number
   themes_select: string
+  default_theme_skin: 'default' | 'clone'
+  default_theme_mode: 'light' | 'dark' | 'system'
+  force_default_theme: number
   webdav_url: string
   webdav_username: string
   webdav_password: string

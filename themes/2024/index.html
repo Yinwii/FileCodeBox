@@ -13,10 +13,23 @@
   <link rel="manifest" href="/filebox/assets/manifest.json" />
   <meta name="github" content="https://github.com/vastsa/FileCodeBox" />
   <title>{{title}}</title>
-  <script type="module" crossorigin src="/filebox/assets/index-CDdxBBek.js"></script>
+  <script type="module" crossorigin src="/filebox/assets/index-BQ_tpkEZ.js"></script>
   <link rel="stylesheet" crossorigin href="/filebox/assets/index-CAI2Ul9_.css">
 </head>
 <body>
 <div id="app"></div>
+<script>
+  (function () {
+    try {
+      var cfg = JSON.parse(localStorage.getItem('config') || '{}');
+      var forced = cfg.force_default_theme === 1;
+      var mode = (forced ? null : localStorage.getItem('colorMode')) || cfg.default_theme_mode || 'system';
+      var skin = (forced ? null : localStorage.getItem('themeSkin')) || cfg.default_theme_skin || 'default';
+      var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.classList.toggle('theme-clone', skin === 'clone');
+    } catch (e) {}
+  })();
+</script>
 </body>
 </html>

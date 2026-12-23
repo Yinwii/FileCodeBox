@@ -49,6 +49,9 @@ def build_public_config() -> dict:
         "notify_title": settings.notify_title,
         "notify_content": settings.notify_content,
         "show_admin_address": normalize_public_flag(settings.show_admin_addr),
+        "default_theme_skin": settings.default_theme_skin,
+        "default_theme_mode": settings.default_theme_mode,
+        "force_default_theme": normalize_public_flag(settings.force_default_theme),
         "max_save_seconds": settings.max_save_seconds,
         "background": str(settings.background or ""),
     }

@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import { THEME_MODES, THEME_SKINS } from '@/constants'
 import type { ThemeMode, ThemeSkin } from '@/types'
+import { useConfigStore } from '@/stores/configStore'
 import {
   readStoredThemeMode,
   readStoredThemeSkin,
@@ -55,14 +56,32 @@ export function useTheme() {
     return () => mediaQuery.removeEventListener('change', handleChange)
   }
 
+  const resolveDefaultMode = (value?: string): ThemeMode =>
+    value === THEME_MODES.LIGHT || value === THEME_MODES.DARK || value === THEME_MODES.SYSTEM
+      ? value
+      : THEME_MODES.SYSTEM
+
+  const resolveDefaultSkin = (value?: string): ThemeSkin =>
+    value === THEME_SKINS.CLONE || value === THEME_SKINS.DEFAULT ? value : THEME_SKINS.DEFAULT
+
+  const applyDefaultTheme = () => {
+    const publicConfig = useConfigStore().config
+    setThemeMode(resolveDefaultMode(publicConfig.default_theme_mode))
+    setThemeSkin(resolveDefaultSkin(publicConfig.default_theme_skin))
+  }
+
   const initTheme = () => {
-    const storedMode = readStoredThemeMode()
+    const publicConfig = useConfigStore().config
+    const forceDefault = publicConfig.force_default_theme === 1
+    const storedMode = forceDefault ? null : readStoredThemeMode()
+    const storedSkin = forceDefault ? null : readStoredThemeSkin()
+
     setThemeMode(
       storedMode && Object.values(THEME_MODES).includes(storedMode as ThemeMode)
         ? (storedMode as ThemeMode)
-        : THEME_MODES.SYSTEM
+        : resolveDefaultMode(publicConfig.default_theme_mode)
     )
-    setThemeSkin(readStoredThemeSkin() ?? THEME_SKINS.DEFAULT)
+    setThemeSkin(storedSkin ?? resolveDefaultSkin(publicConfig.default_theme_skin))
     return setupSystemThemeListener()
   }
 
@@ -88,6 +107,7 @@ export function useTheme() {
     setThemeSkin,
     toggleTheme,
     initTheme,
+    applyDefaultTheme,
     checkSystemColorScheme
   }
 }

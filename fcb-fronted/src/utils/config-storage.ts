@@ -14,6 +14,9 @@ export type PublicConfig = SystemConfig & {
   page_explain?: string
   show_admin_addr?: number
   themes_select?: string
+  default_theme_skin?: 'default' | 'clone'
+  default_theme_mode?: 'light' | 'dark' | 'system'
+  force_default_theme?: number
   background?: string
   opacity?: number
 }
@@ -32,7 +35,10 @@ export const DEFAULT_PUBLIC_CONFIG: PublicConfig = {
   open_upload: 1,
   max_save_seconds: 0,
   enable_chunk: 0,
-  show_admin_addr: 0
+  show_admin_addr: 0,
+  default_theme_skin: 'default',
+  default_theme_mode: 'system',
+  force_default_theme: 0
 }
 
 export const DEFAULT_CONFIG_STATE: ConfigState = {
@@ -75,6 +81,9 @@ export const DEFAULT_CONFIG_STATE: ConfigState = {
   error_count: 1,
   s3_proxy: 0,
   themes_select: '',
+  default_theme_skin: 'default',
+  default_theme_mode: 'system',
+  force_default_theme: 0,
   webdav_url: '',
   webdav_username: '',
   webdav_password: ''
@@ -127,6 +136,17 @@ export function toPublicConfig(
     page_explain: config.page_explain,
     show_admin_addr: normalizeAdminAddress(config.show_admin_addr ?? config.show_admin_address),
     themes_select: config.themes_select,
+    default_theme_skin:
+      config.default_theme_skin === 'clone' || config.default_theme_skin === 'default'
+        ? config.default_theme_skin
+        : undefined,
+    default_theme_mode:
+      config.default_theme_mode === 'light' ||
+      config.default_theme_mode === 'dark' ||
+      config.default_theme_mode === 'system'
+        ? config.default_theme_mode
+        : undefined,
+    force_default_theme: normalizeAdminAddress(config.force_default_theme),
     background: config.background,
     opacity: config.opacity
   }

@@ -33,6 +33,7 @@ class ConfigService:
     INT_FIELDS = {
         "admin_session_expire",
         "enable_chunk",
+        "force_default_theme",
         "error_count",
         "error_minute",
         "login_count",
@@ -115,6 +116,17 @@ class ConfigService:
             raise HTTPException(
                 status_code=400,
                 detail="storage_limit 不能小于 0",
+            )
+
+        if next_config.get("default_theme_skin") not in ("default", "clone"):
+            raise HTTPException(
+                status_code=400,
+                detail="default_theme_skin 必须是 default 或 clone",
+            )
+        if next_config.get("default_theme_mode") not in ("light", "dark", "system"):
+            raise HTTPException(
+                status_code=400,
+                detail="default_theme_mode 必须是 light、dark 或 system",
             )
 
         # 只校验"发生变化"的值：升级前存入的旧格式 background（相对路径、含空格

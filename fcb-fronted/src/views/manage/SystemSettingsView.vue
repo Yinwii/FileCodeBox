@@ -8,6 +8,7 @@ import { useSystemConfig } from '@/composables'
 
 import { useAdminHeaderActions } from '@/composables'
 const isDarkMode = inject('isDarkMode')
+const applyDefaultTheme = inject<() => void>('applyDefaultTheme')
 const { t } = useI18n()
 const {
   config,
@@ -56,7 +57,9 @@ const headerConfig = computed(() => ({
       loading: isSaving.value,
       disabled: !isDirty.value || isRefreshing.value,
       onClick: (): void => {
-        void submitConfig()
+        void submitConfig().then((saved) => {
+          if (saved && config.value.force_default_theme === 1) applyDefaultTheme?.()
+        })
       }
     }
   ]
@@ -216,6 +219,68 @@ onMounted(() => {
               </option>
             </select>
           </div>
+
+          <!-- 默认外观（全站主题） -->
+          <div class="space-y-3">
+            <h4 class="text-sm font-semibold" :class="[isDarkMode ? 'text-zinc-200' : 'text-zinc-800']">
+              默认外观
+            </h4>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="space-y-2">
+                <label
+                  class="block text-sm font-medium"
+                  :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+                >
+                  默认皮肤
+                </label>
+                <select
+                  v-model="config.default_theme_skin"
+                  class="w-full rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none cursor-pointer"
+                  :class="[
+                    isDarkMode
+                      ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
+                      : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
+                  ]"
+                >
+                  <option value="default">默认主题（简洁现代）</option>
+                  <option value="clone">文件快递柜（奶油描边）</option>
+                </select>
+              </div>
+              <div class="space-y-2">
+                <label
+                  class="block text-sm font-medium"
+                  :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+                >
+                  默认明暗模式
+                </label>
+                <select
+                  v-model="config.default_theme_mode"
+                  class="w-full rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none cursor-pointer"
+                  :class="[
+                    isDarkMode
+                      ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
+                      : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
+                  ]"
+                >
+                  <option value="system">跟随系统</option>
+                  <option value="light">浅色</option>
+                  <option value="dark">深色</option>
+                </select>
+              </div>
+            </div>
+            <SettingSwitch
+              label="强制覆盖访客本地选择"
+              :model-value="config.force_default_theme"
+              :enabled-text="t('common.enabled')"
+              :disabled-text="t('common.disabled')"
+              @toggle="toggleConfigFlag('force_default_theme')"
+            />
+            <p class="text-xs" :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']">
+              关闭时仅在访客首次打开或清空浏览器缓存时使用以上默认主题，访客仍可自行切换；
+              开启后所有访客打开页面都会被重置为以上默认主题，无需手动切换。
+            </p>
+          </div>
+
           <div class="space-y-2">
             <label
               for="site-background"
