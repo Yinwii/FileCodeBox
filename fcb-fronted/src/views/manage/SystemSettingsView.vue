@@ -18,6 +18,7 @@ const {
   isRefreshing,
   isSaving,
   isDirty,
+  savedThemeSignature,
   fileSize,
   sizeUnit,
   storage_limit,
@@ -227,11 +228,11 @@ const headerConfig = computed(() => ({
       loading: isSaving.value,
       disabled: !isDirty.value || isRefreshing.value,
       onClick: (): void => {
-        const beforeTheme = `${config.value.default_theme_mode}|${config.value.default_theme_skin}|${config.value.force_default_theme}`
+        const previousSavedTheme = savedThemeSignature.value
         void submitConfig().then((saved) => {
           if (!saved) return
-          const afterTheme = `${config.value.default_theme_mode}|${config.value.default_theme_skin}|${config.value.force_default_theme}`
-          if (config.value.force_default_theme === 1 || afterTheme !== beforeTheme) {
+          const themeChanged = savedThemeSignature.value !== previousSavedTheme
+          if (config.value.force_default_theme === 1 || themeChanged) {
             applyDefaultTheme?.()
           }
         })

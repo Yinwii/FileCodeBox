@@ -25,6 +25,8 @@ type ConfigFlagKey =
 
 const SECONDS_PER_DAY = 24 * 60 * 60
 const CODE_GENERATE_TYPES: CodeGenerateType[] = ['number', 'letter', 'lower', 'secret']
+const buildThemeSignature = (cfg: Pick<ConfigState, 'default_theme_mode' | 'default_theme_skin' | 'force_default_theme'>) =>
+  `${cfg.default_theme_mode}|${cfg.default_theme_skin}|${cfg.force_default_theme}`
 
 export function useSystemConfig() {
   const { t } = useI18n()
@@ -36,6 +38,7 @@ export function useSystemConfig() {
   const isRefreshing = ref(false)
   const isSaving = ref(false)
   const savedPayloadSnapshot = ref('')
+  const savedThemeSignature = ref('')
   const fileSize = ref(1)
   const sizeUnit = ref<FileSizeUnit>('MB')
   const storage_limit = ref(0)
@@ -110,6 +113,7 @@ export function useSystemConfig() {
 
   const markConfigSaved = () => {
     savedPayloadSnapshot.value = snapshotPayload(buildSubmitPayload())
+    savedThemeSignature.value = buildThemeSignature(config.value)
   }
 
   const isDirty = computed(() => {
@@ -265,6 +269,7 @@ export function useSystemConfig() {
     isRefreshing,
     isSaving,
     isDirty,
+    savedThemeSignature,
     fileSize,
     sizeUnit,
     storage_limit,
