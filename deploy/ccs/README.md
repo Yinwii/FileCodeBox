@@ -29,7 +29,7 @@ python3 deploy/ccs/install-caddy-route.py
 ```bash
 curl -I http://192.3.179.10/filebox/
 docker logs --tail 100 filecodebox
-docker exec plane-app-proxy-1 caddy validate --config /config/caddy/autosave.json --adapter json
+docker exec plane-app-proxy-1 caddy validate --config /config/caddy/autosave.json
 ```
 
 ## 回滚
@@ -40,5 +40,5 @@ Caddy 安装脚本会在配置同目录生成 `autosave.json.bak-<时间戳>`。
 docker compose -f deploy/ccs/compose.yml down
 cp /var/lib/docker/volumes/plane-app_proxy_config/_data/caddy/autosave.json.bak-<时间戳> \
    /var/lib/docker/volumes/plane-app_proxy_config/_data/caddy/autosave.json
-docker exec plane-app-proxy-1 caddy reload --config /config/caddy/autosave.json --adapter json
+docker exec plane-app-proxy-1 caddy reload --config /config/caddy/autosave.json
 ```

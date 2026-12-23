@@ -85,8 +85,6 @@ def main() -> int:
                 "reload",
                 "--config",
                 CADDY_CONFIG,
-                "--adapter",
-                "json",
             ],
             check=True,
         )
