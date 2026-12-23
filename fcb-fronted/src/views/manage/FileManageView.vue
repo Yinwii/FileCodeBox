@@ -982,18 +982,23 @@
           :disabled="isEditNeverExpires"
         >
           <template #label-action>
-            <label
-              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium"
-              :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+            <button
+              type="button"
+              class="inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors"
+              :class="[
+                isEditNeverExpires
+                  ? isDarkMode
+                    ? 'border-zinc-500/60 bg-zinc-500/20 text-zinc-100'
+                    : 'border-zinc-900 bg-zinc-900 text-white'
+                  : isDarkMode
+                    ? 'border-zinc-600 text-zinc-300 hover:bg-zinc-700/60'
+                    : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+              ]"
+              :aria-pressed="isEditNeverExpires"
+              @click="toggleEditNeverExpires"
             >
-              <input
-                type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-zinc-600 focus:ring-zinc-500"
-                :checked="isEditNeverExpires"
-                @change="toggleEditNeverExpires"
-              />
-              <span>{{ t('fileManage.form.neverExpires') }}</span>
-            </label>
+              {{ t('fileManage.form.neverExpires') }}
+            </button>
           </template>
         </FileEditField>
         <FileEditField
@@ -1003,18 +1008,23 @@
           :placeholder="t('fileManage.form.downloadLimitPlaceholder')"
         >
           <template #label-action>
-            <label
-              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium"
-              :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+            <button
+              type="button"
+              class="inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors"
+              :class="[
+                isEditDownloadUnlimited
+                  ? isDarkMode
+                    ? 'border-zinc-500/60 bg-zinc-500/20 text-zinc-100'
+                    : 'border-zinc-900 bg-zinc-900 text-white'
+                  : isDarkMode
+                    ? 'border-zinc-600 text-zinc-300 hover:bg-zinc-700/60'
+                    : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+              ]"
+              :aria-pressed="isEditDownloadUnlimited"
+              @click="toggleEditDownloadUnlimited"
             >
-              <input
-                type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-zinc-600 focus:ring-zinc-500"
-                :checked="isEditDownloadUnlimited"
-                @change="toggleEditDownloadUnlimited"
-              />
-              <span>{{ t('fileManage.form.unlimited') }}</span>
-            </label>
+              {{ t('fileManage.form.unlimited') }}
+            </button>
           </template>
         </FileEditField>
       </div>
@@ -1093,18 +1103,23 @@
           :placeholder="t('fileManage.form.downloadLimitPlaceholder')"
         >
           <template #label-action>
-            <label
-              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium"
-              :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+            <button
+              type="button"
+              class="inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors"
+              :class="[
+                isBatchDownloadUnlimited
+                  ? isDarkMode
+                    ? 'border-zinc-500/60 bg-zinc-500/20 text-zinc-100'
+                    : 'border-zinc-900 bg-zinc-900 text-white'
+                  : isDarkMode
+                    ? 'border-zinc-600 text-zinc-300 hover:bg-zinc-700/60'
+                    : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+              ]"
+              :aria-pressed="isBatchDownloadUnlimited"
+              @click="toggleBatchDownloadUnlimited"
             >
-              <input
-                type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-zinc-600 focus:ring-zinc-500"
-                :checked="isBatchDownloadUnlimited"
-                @change="toggleBatchDownloadUnlimited"
-              />
-              <span>{{ t('fileManage.form.unlimited') }}</span>
-            </label>
+              {{ t('fileManage.form.unlimited') }}
+            </button>
           </template>
         </FileEditField>
         <div
