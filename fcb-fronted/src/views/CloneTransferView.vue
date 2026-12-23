@@ -164,6 +164,13 @@
               </button>
             </div>
 
+            <CustomExpirationEditor
+              v-if="!burnAfterRead && expirationMethod === 'custom'"
+              v-model="expirationValue"
+              variant="clone"
+              class="clone-custom-exp"
+            />
+
             <div class="clone-checks">
               <label class="clone-check" :title="t('clone.sendPanel.encryptTitle')">
                 <input v-model="strongEncrypt" type="checkbox" :disabled="isSubmitting" />
@@ -487,6 +494,7 @@ import QRCode from 'qrcode.vue'
 import { LogInIcon, ShieldCheckIcon } from 'lucide-vue-next'
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
 import ModernSelect from '@/components/common/ModernSelect.vue'
+import CustomExpirationEditor from '@/components/common/CustomExpirationEditor.vue'
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue'
 import SideDrawer from '@/components/common/SideDrawer.vue'
 import SentRecordList from '@/components/common/SentRecordList.vue'
@@ -630,8 +638,10 @@ const expirationChoices = computed(() => {
     forever: [1]
   }
   for (const method of config.expire_style) {
-    // 复刻页使用固定候选值，自定义时长输入在常规寄件页使用
-    if (method === 'custom') continue
+    if (method === 'custom') {
+      options.push({ value: 'custom', label: t('send.expiration.units.custom') })
+      continue
+    }
     const values = valueSets[method] ?? [1]
     for (const value of values) {
       if (!isExpirationWithinLimit(method, String(value), config.max_save_seconds || 0)) continue
@@ -673,8 +683,21 @@ const getUnit = (method: string, amount?: string | number) => {
   }
 }
 const expirationCombined = computed({
-  get: () => `${expirationMethod.value}:${expirationValue.value}`,
+  get: () =>
+    expirationMethod.value === 'custom'
+      ? 'custom'
+      : `${expirationMethod.value}:${expirationValue.value}`,
   set: (value: string) => {
+    if (value === 'custom') {
+      expirationMethod.value = 'custom'
+      if (
+        !expirationValue.value.trim() ||
+        /^\d+$/.test(expirationValue.value.trim())
+      ) {
+        expirationValue.value = t('send.expiration.customEditor.defaultText')
+      }
+      return
+    }
     const [method, amount] = value.split(':')
     expirationMethod.value = method
     expirationValue.value = amount
@@ -1470,6 +1493,10 @@ watch(
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2322252D' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
+}
+
+.clone-custom-exp {
+  margin: -8px 0 18px;
 }
 
 .clone-records-link {

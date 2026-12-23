@@ -470,6 +470,24 @@ export default {
         custom: '自定义',
         times: '次',
         forever: '永久'
+      },
+      customEditor: {
+        amount: '数量',
+        amountAria: '自定义时长数量',
+        unitAria: '自定义时长周期',
+        manualPlaceholder: '或手输：2周 / 6个月 / 45天',
+        manualAria: '手动输入自定义时长',
+        invalid: '格式不正确，示例：2周、6个月、45天',
+        defaultText: '1天',
+        units: {
+          second: '秒',
+          minute: '分钟',
+          hour: '小时',
+          day: '天',
+          week: '周',
+          month: '个月',
+          year: '年'
+        }
       }
     },
     time: {

@@ -3,7 +3,35 @@
     <label :class="['text-sm font-medium', isDarkMode ? 'text-zinc-300' : 'text-slate-700']">
       {{ t('send.expiration.label') }}
     </label>
-    <div class="relative flex-grow group">
+    <template v-if="expirationMethod === 'custom'">
+      <div class="flex flex-col space-y-3">
+        <div
+          :class="[
+            'relative h-12 rounded-2xl border shadow-sm transition-all duration-300',
+            isDarkMode ? 'bg-zinc-950/50 border-zinc-800' : 'bg-white border-slate-200/80'
+          ]"
+        >
+          <ModernSelect
+            :model-value="expirationMethod"
+            :options="options"
+            variant="bare"
+            class="h-full w-full"
+            :aria-label="t('send.expiration.label')"
+            :trigger-class="[
+              'h-full w-full px-5 rounded-2xl',
+              isDarkMode ? 'text-zinc-100' : 'text-slate-900'
+            ]"
+            @update:model-value="updateMethod"
+          />
+        </div>
+        <CustomExpirationEditor
+          :model-value="expirationValue"
+          variant="default"
+          @update:model-value="updateValueFromEditor"
+        />
+      </div>
+    </template>
+    <div v-else class="relative flex-grow group">
       <div
         :class="[
           'relative h-12 rounded-2xl border transition-all duration-300 shadow-sm',
@@ -16,9 +44,9 @@
           <input
             :value="expirationValue"
             @input="updateValue"
-            :type="expirationMethod === 'custom' ? 'text' : 'number'"
+            type="number"
             :placeholder="getPlaceholder()"
-            :min="expirationMethod === 'custom' ? undefined : 1"
+            min="1"
             :class="[
               'w-full h-full px-5 pr-32 rounded-2xl placeholder-gray-400 transition-all duration-300',
               'focus:outline-none focus:ring-2 focus:ring-offset-0',
@@ -30,7 +58,6 @@
             ]"
           />
           <div
-            v-if="expirationMethod !== 'custom'"
             class="absolute right-28 top-0 h-full flex flex-col border-l"
             :class="[isDarkMode ? 'border-zinc-800' : 'border-slate-200']"
           >
@@ -101,6 +128,7 @@
 import { inject } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ModernSelect from '@/components/common/ModernSelect.vue'
+import CustomExpirationEditor from '@/components/common/CustomExpirationEditor.vue'
 
 const { t } = useI18n()
 
@@ -129,6 +157,10 @@ const updateMethod = (value: string | number) => {
 const updateValue = (event: Event) => {
   const target = event.target as HTMLInputElement
   emit('update:expirationValue', target.value)
+}
+
+const updateValueFromEditor = (value: string) => {
+  emit('update:expirationValue', value)
 }
 
 const incrementValue = (delta: number) => {

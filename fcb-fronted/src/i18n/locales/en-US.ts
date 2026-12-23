@@ -448,6 +448,24 @@ export default {
         custom: 'Custom',
         times: 'times',
         forever: 'Forever'
+      },
+      customEditor: {
+        amount: 'Amount',
+        amountAria: 'Custom duration amount',
+        unitAria: 'Custom duration period',
+        manualPlaceholder: 'Or type: 2w / 6mo / 45d',
+        manualAria: 'Manually enter custom duration',
+        invalid: 'Invalid format. Examples: 2w, 6mo, 45d',
+        defaultText: '1d',
+        units: {
+          second: 'sec',
+          minute: 'min',
+          hour: 'hr',
+          day: 'days',
+          week: 'wks',
+          month: 'mo',
+          year: 'yr'
+        }
       }
     },
     time: {
