@@ -68,6 +68,7 @@ export interface ConfigState {
   default_theme_skin: 'default' | 'clone'
   default_theme_mode: 'light' | 'dark' | 'system'
   force_default_theme: number
+  file_edit_toggle_style: 'pill' | 'checkbox'
   webdav_url: string
   webdav_username: string
   webdav_password: string

@@ -775,7 +775,12 @@ export default {
         modeDark: 'Dark',
         forceOverride: 'Force override guest local choice',
         forceOverrideHelp:
-          'When off, the defaults above apply only when a guest first visits or clears browser storage, and guests can still switch themselves. When on, every guest is reset to the defaults above on page load, with no manual switching needed.'
+          'When off, the defaults above apply only when a guest first visits or clears browser storage, and guests can still switch themselves. When on, every guest is reset to the defaults above on page load, with no manual switching needed.',
+        editToggleStyle: 'Edit dialog toggle style',
+        editToggleStylePill: 'Pill button (default)',
+        editToggleStyleCheckbox: 'Checkbox',
+        editToggleStyleHelp:
+          'Controls how the "Never expires" and "Unlimited" toggles are rendered in the file edit dialog. Pill buttons indicate the enabled state by background fill; checkboxes use the check style. Takes effect after saving.'
       },
       backgroundImagePlaceholder: 'https://example.com/background.jpg',
       backgroundImageHelp: 'Shown behind the send and retrieve pages. Use a full http(s) image URL, or leave empty for the default background.',

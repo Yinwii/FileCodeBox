@@ -983,6 +983,7 @@
         >
           <template #label-action>
             <button
+              v-if="editToggleStyle === 'pill'"
               type="button"
               class="inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors"
               :class="[
@@ -999,6 +1000,19 @@
             >
               {{ t('fileManage.form.neverExpires') }}
             </button>
+            <label
+              v-else
+              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium"
+              :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+            >
+              <input
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-zinc-600 focus:ring-zinc-500"
+                :checked="isEditNeverExpires"
+                @change="toggleEditNeverExpires"
+              />
+              <span>{{ t('fileManage.form.neverExpires') }}</span>
+            </label>
           </template>
         </FileEditField>
         <FileEditField
@@ -1009,6 +1023,7 @@
         >
           <template #label-action>
             <button
+              v-if="editToggleStyle === 'pill'"
               type="button"
               class="inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors"
               :class="[
@@ -1025,6 +1040,19 @@
             >
               {{ t('fileManage.form.unlimited') }}
             </button>
+            <label
+              v-else
+              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium"
+              :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+            >
+              <input
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-zinc-600 focus:ring-zinc-500"
+                :checked="isEditDownloadUnlimited"
+                @change="toggleEditDownloadUnlimited"
+              />
+              <span>{{ t('fileManage.form.unlimited') }}</span>
+            </label>
           </template>
         </FileEditField>
       </div>
@@ -1104,6 +1132,7 @@
         >
           <template #label-action>
             <button
+              v-if="editToggleStyle === 'pill'"
               type="button"
               class="inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors"
               :class="[
@@ -1120,6 +1149,19 @@
             >
               {{ t('fileManage.form.unlimited') }}
             </button>
+            <label
+              v-else
+              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium"
+              :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+            >
+              <input
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-zinc-600 focus:ring-zinc-500"
+                :checked="isBatchDownloadUnlimited"
+                @change="toggleBatchDownloadUnlimited"
+              />
+              <span>{{ t('fileManage.form.unlimited') }}</span>
+            </label>
           </template>
         </FileEditField>
         <div
@@ -1261,6 +1303,7 @@ import BaseModal from '@/components/common/BaseModal.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import { useAdminFiles, useInjectedDarkMode } from '@/composables'
 import { useAlertStore } from '@/stores/alertStore'
+import { useConfigStore } from '@/stores/configStore'
 import { copyToClipboard } from '@/utils/clipboard'
 import { formatTimestamp } from '@/utils/common'
 import { useAdminHeaderActions } from '@/composables'
@@ -1365,6 +1408,10 @@ const {
 const primaryTextClass = computed(() => (isDarkMode.value ? 'text-white' : 'text-zinc-950'))
 const mutedTextClass = computed(() => (isDarkMode.value ? 'text-zinc-400' : 'text-zinc-500'))
 const alertStore = useAlertStore()
+const configStore = useConfigStore()
+const editToggleStyle = computed(() =>
+  configStore.config.file_edit_toggle_style === 'checkbox' ? 'checkbox' : 'pill'
+)
 const copiedCodeId = ref<number | null>(null)
 let copiedCodeTimer: ReturnType<typeof setTimeout> | null = null
 

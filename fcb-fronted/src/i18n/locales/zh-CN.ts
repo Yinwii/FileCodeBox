@@ -806,7 +806,12 @@ export default {
         modeDark: '深色',
         forceOverride: '强制覆盖访客本地选择',
         forceOverrideHelp:
-          '关闭时仅在访客首次打开或清空浏览器缓存时使用以上默认主题，访客仍可自行切换；开启后所有访客打开页面都会被重置为以上默认主题，无需手动切换。'
+          '关闭时仅在访客首次打开或清空浏览器缓存时使用以上默认主题，访客仍可自行切换；开启后所有访客打开页面都会被重置为以上默认主题，无需手动切换。',
+        editToggleStyle: '编辑弹窗开关样式',
+        editToggleStylePill: '胶囊按钮（默认）',
+        editToggleStyleCheckbox: '复选框',
+        editToggleStyleHelp:
+          '控制文件编辑弹窗中「永不过期」「不限次数」开关的显示样式：胶囊按钮以是否有底色表示启用状态，复选框使用勾选样式。保存后立即生效。'
       },
       backgroundImagePlaceholder: 'https://example.com/background.jpg',
       backgroundImageHelp: '用于发送页和取件页背景，需填写完整的 http(s) 图片地址，留空则使用默认背景。',

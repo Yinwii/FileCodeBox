@@ -80,6 +80,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "default_theme_skin": "default",
     "default_theme_mode": "system",
     "force_default_theme": 0,
+    "file_edit_toggle_style": "pill",
     "error_minute": 1,
     "error_count": 10,
     "login_count": 5,

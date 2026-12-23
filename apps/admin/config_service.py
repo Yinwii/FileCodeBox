@@ -128,6 +128,11 @@ class ConfigService:
                 status_code=400,
                 detail="default_theme_mode 必须是 light、dark 或 system",
             )
+        if next_config.get("file_edit_toggle_style") not in ("pill", "checkbox"):
+            raise HTTPException(
+                status_code=400,
+                detail="file_edit_toggle_style 必须是 pill 或 checkbox",
+            )
 
         # 只校验"发生变化"的值：升级前存入的旧格式 background（相对路径、含空格
         # 或括号）在旧版本是合法的，若每次保存都重新校验，存量部署会连无关设置项

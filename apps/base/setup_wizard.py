@@ -52,6 +52,7 @@ def build_public_config() -> dict:
         "default_theme_skin": settings.default_theme_skin,
         "default_theme_mode": settings.default_theme_mode,
         "force_default_theme": normalize_public_flag(settings.force_default_theme),
+        "file_edit_toggle_style": settings.file_edit_toggle_style,
         "max_save_seconds": settings.max_save_seconds,
         "background": str(settings.background or ""),
     }

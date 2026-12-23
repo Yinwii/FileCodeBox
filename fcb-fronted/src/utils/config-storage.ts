@@ -17,6 +17,7 @@ export type PublicConfig = SystemConfig & {
   default_theme_skin?: 'default' | 'clone'
   default_theme_mode?: 'light' | 'dark' | 'system'
   force_default_theme?: number
+  file_edit_toggle_style?: 'pill' | 'checkbox'
   background?: string
   opacity?: number
 }
@@ -38,7 +39,8 @@ export const DEFAULT_PUBLIC_CONFIG: PublicConfig = {
   show_admin_addr: 0,
   default_theme_skin: 'default',
   default_theme_mode: 'system',
-  force_default_theme: 0
+  force_default_theme: 0,
+  file_edit_toggle_style: 'pill'
 }
 
 export const DEFAULT_CONFIG_STATE: ConfigState = {
@@ -84,6 +86,7 @@ export const DEFAULT_CONFIG_STATE: ConfigState = {
   default_theme_skin: 'default',
   default_theme_mode: 'system',
   force_default_theme: 0,
+  file_edit_toggle_style: 'pill',
   webdav_url: '',
   webdav_username: '',
   webdav_password: ''
@@ -147,6 +150,8 @@ export function toPublicConfig(
         ? config.default_theme_mode
         : undefined,
     force_default_theme: normalizeAdminAddress(config.force_default_theme),
+    file_edit_toggle_style:
+      config.file_edit_toggle_style === 'checkbox' ? 'checkbox' : 'pill',
     background: config.background,
     opacity: config.opacity
   }
