@@ -981,29 +981,28 @@
           :label="t('send.expiration.label')"
         />
         <FileEditField
-          v-model="editDownloadLimitValue"
+          v-model="editForm.expired_count"
           type="number"
           :label="t('fileManage.form.downloadLimit')"
-          :placeholder="
-            isEditDownloadUnlimited
-              ? t('fileManage.form.unlimited')
-              : t('fileManage.form.downloadLimitPlaceholder')
-          "
-          :disabled="isEditDownloadUnlimited"
+          :placeholder="t('fileManage.form.downloadLimitPlaceholder')"
         >
           <template #label-action>
-            <label
-              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium"
-              :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+            <button
+              type="button"
+              class="inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors"
+              :class="[
+                isEditDownloadUnlimited
+                  ? isDarkMode
+                    ? 'border-zinc-500/60 bg-zinc-500/20 text-zinc-100'
+                    : 'border-zinc-900 bg-zinc-900 text-white'
+                  : isDarkMode
+                    ? 'border-zinc-600 text-zinc-300 hover:bg-zinc-700/60'
+                    : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+              ]"
+              @click="setEditDownloadUnlimited"
             >
-              <input
-                type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-zinc-600 focus:ring-zinc-500"
-                :checked="isEditDownloadUnlimited"
-                @change="toggleEditDownloadUnlimited"
-              />
-              <span>{{ t('fileManage.form.unlimited') }}</span>
-            </label>
+              {{ t('fileManage.form.unlimited') }}
+            </button>
           </template>
         </FileEditField>
       </div>
@@ -1076,29 +1075,28 @@
         />
         <FileEditField
           v-else-if="batchEditForm.mode === 'downloadLimit'"
-          v-model="batchDownloadLimitValue"
+          v-model="batchEditForm.expired_count"
           type="number"
           :label="t('fileManage.batchEditDownloadLimit')"
-          :placeholder="
-            isBatchDownloadUnlimited
-              ? t('fileManage.form.unlimited')
-              : t('fileManage.form.downloadLimitPlaceholder')
-          "
-          :disabled="isBatchDownloadUnlimited"
+          :placeholder="t('fileManage.form.downloadLimitPlaceholder')"
         >
           <template #label-action>
-            <label
-              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium"
-              :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+            <button
+              type="button"
+              class="inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors"
+              :class="[
+                isBatchDownloadUnlimited
+                  ? isDarkMode
+                    ? 'border-zinc-500/60 bg-zinc-500/20 text-zinc-100'
+                    : 'border-zinc-900 bg-zinc-900 text-white'
+                  : isDarkMode
+                    ? 'border-zinc-600 text-zinc-300 hover:bg-zinc-700/60'
+                    : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+              ]"
+              @click="setBatchDownloadUnlimited"
             >
-              <input
-                type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-zinc-600 focus:ring-zinc-500"
-                :checked="isBatchDownloadUnlimited"
-                @change="toggleBatchDownloadUnlimited"
-              />
-              <span>{{ t('fileManage.form.unlimited') }}</span>
-            </label>
+              {{ t('fileManage.form.unlimited') }}
+            </button>
           </template>
         </FileEditField>
         <div
@@ -1350,26 +1348,14 @@ let copiedCodeTimer: ReturnType<typeof setTimeout> | null = null
 const isEditDownloadUnlimited = computed(
   () => editForm.value.expired_count !== null && editForm.value.expired_count < 0
 )
-const editDownloadLimitValue = computed<number | null>({
-  get: () => (isEditDownloadUnlimited.value ? null : editForm.value.expired_count),
-  set: (value) => {
-    editForm.value.expired_count = value
-  }
-})
-const toggleEditDownloadUnlimited = () => {
-  editForm.value.expired_count = isEditDownloadUnlimited.value ? 1 : -1
+const setEditDownloadUnlimited = () => {
+  editForm.value.expired_count = -1
 }
 const isBatchDownloadUnlimited = computed(
   () => batchEditForm.value.expired_count !== null && batchEditForm.value.expired_count < 0
 )
-const batchDownloadLimitValue = computed<number | null>({
-  get: () => (isBatchDownloadUnlimited.value ? null : batchEditForm.value.expired_count),
-  set: (value) => {
-    batchEditForm.value.expired_count = value
-  }
-})
-const toggleBatchDownloadUnlimited = () => {
-  batchEditForm.value.expired_count = isBatchDownloadUnlimited.value ? 1 : -1
+const setBatchDownloadUnlimited = () => {
+  batchEditForm.value.expired_count = -1
 }
 
 const copyRowCode = async (file: { id: number; code: string }) => {
