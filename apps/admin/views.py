@@ -630,5 +630,6 @@ async def update_file(
         suffix=data.suffix,
         expired_at=data.expired_at,
         expired_count=data.expired_count,
+        clear_expired_at=data.clear_expired_at,
     )
     return APIResponse(detail="更新成功")

@@ -33,6 +33,7 @@ class UpdateFileData(BaseModel):
     suffix: Optional[str] = None
     expired_at: Optional[Union[datetime.datetime, str]] = None
     expired_count: Optional[int] = None
+    clear_expired_at: Optional[bool] = None
 
 
 class BatchUpdateFileData(BaseModel):

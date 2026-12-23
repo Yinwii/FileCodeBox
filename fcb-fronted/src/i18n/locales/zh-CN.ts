@@ -732,7 +732,9 @@ export default {
       suffixPlaceholder: '输入文件后缀',
       downloadLimit: '下载次数限制',
       downloadLimitPlaceholder: '输入下载次数限制',
-      unlimited: '不限次数'
+      unlimited: '不限次数',
+      neverExpires: '永不过期',
+      expiredAtRequired: '请选择过期时间，或勾选「永不过期」'
     }
   },
 

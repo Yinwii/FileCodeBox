@@ -231,7 +231,8 @@ export function useAdminFiles() {
     prefix: '',
     suffix: '',
     expired_at: '',
-    expired_count: null
+    expired_count: null,
+    clear_expired_at: false
   })
   const showBatchEditModal = ref(false)
   const batchEditForm = ref<AdminBatchEditForm>(emptyBatchEditForm())
@@ -768,7 +769,8 @@ export function useAdminFiles() {
       prefix: '',
       suffix: '',
       expired_at: '',
-      expired_count: null
+      expired_count: null,
+      clear_expired_at: false
     }
   }
 
@@ -1167,7 +1169,8 @@ export function useAdminFiles() {
       prefix: file.prefix,
       suffix: file.suffix,
       expired_at: file.expired_at ? file.expired_at.slice(0, 16) : '',
-      expired_count: file.expired_count
+      expired_count: file.expired_count,
+      clear_expired_at: !file.expired_at
     }
     showEditModal.value = true
   }
@@ -1179,6 +1182,10 @@ export function useAdminFiles() {
 
   const handleUpdate = async () => {
     if (isSaving.value) return
+    if (!editForm.value.clear_expired_at && !editForm.value.expired_at) {
+      alertStore.showAlert(t('fileManage.form.expiredAtRequired'), 'error')
+      return
+    }
 
     isSaving.value = true
     try {

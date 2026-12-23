@@ -134,6 +134,7 @@ export interface FileEditForm {
   suffix: string
   expired_at: string
   expired_count: number | null
+  clear_expired_at: boolean
 }
 
 export interface AdminFilePatchPayload {

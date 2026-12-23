@@ -738,7 +738,9 @@ export default {
       suffixPlaceholder: 'Enter file extension',
       downloadLimit: 'Download Limit',
       downloadLimitPlaceholder: 'Enter download limit',
-      unlimited: 'Unlimited'
+      unlimited: 'Unlimited',
+      neverExpires: 'Never expires',
+      expiredAtRequired: 'Pick an expiration time or enable "Never expires"'
     }
   },
 

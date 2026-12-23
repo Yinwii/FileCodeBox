@@ -200,6 +200,7 @@ class FileService:
         suffix: Optional[str] = None,
         expired_at: Optional[Any] = None,
         expired_count: Optional[int] = None,
+        clear_expired_at: Optional[bool] = None,
     ) -> dict[str, Any]:
         file_code = await FileCodes.filter(id=file_id).first()
         if not file_code:
@@ -214,7 +215,10 @@ class FileService:
             update_data["prefix"] = prefix
         if suffix is not None and suffix != file_code.suffix:
             update_data["suffix"] = suffix
-        if expired_at is not None and expired_at != "" and expired_at != file_code.expired_at:
+        if clear_expired_at:
+            if file_code.expired_at is not None:
+                update_data["expired_at"] = None
+        elif expired_at is not None and expired_at != "" and expired_at != file_code.expired_at:
             update_data["expired_at"] = expired_at
         if expired_count is not None and expired_count != file_code.expired_count:
             update_data["expired_count"] = expired_count
