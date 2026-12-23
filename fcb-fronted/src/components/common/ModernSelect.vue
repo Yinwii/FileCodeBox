@@ -46,19 +46,7 @@
             :aria-selected="isSelected(option)"
             :disabled="option.disabled"
             class="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-40"
-            :class="[
-              isSelected(option)
-                ? isDarkMode
-                  ? 'bg-zinc-700/80 font-medium text-white'
-                  : 'bg-zinc-100 font-medium text-zinc-950'
-                : activeIndex === index
-                  ? isDarkMode
-                    ? 'bg-zinc-600/70 text-zinc-50'
-                    : 'bg-zinc-200/80 text-zinc-950'
-                  : isDarkMode
-                    ? 'text-zinc-300'
-                    : 'text-zinc-700'
-            ]"
+            :class="optionClass(option, index)"
             @mouseenter="activeIndex = index"
             @click="selectOption(option)"
           >
@@ -66,7 +54,7 @@
             <CheckIcon
               v-if="isSelected(option)"
               class="h-4 w-4 shrink-0"
-              :class="isDarkMode ? 'text-zinc-100' : 'text-zinc-900'"
+              :class="optionCheckClass(option)"
             />
           </button>
           <div
@@ -178,6 +166,31 @@ const triggerStyle = computed(() => {
 })
 
 const isSelected = (option: ModernSelectOption) => option.value === props.modelValue
+
+const isCloneVariant = computed(() => props.variant === 'clone')
+
+const optionClass = (option: ModernSelectOption, index: number) => {
+  if (isSelected(option)) {
+    if (isCloneVariant.value) return 'bg-[#2ec4b6] font-medium text-[#22252d]'
+    return isDarkMode.value
+      ? 'bg-zinc-700/80 font-medium text-white'
+      : 'bg-zinc-100 font-medium text-zinc-950'
+  }
+  if (activeIndex.value === index) {
+    if (isCloneVariant.value) {
+      return isDarkMode.value
+        ? 'bg-[#2ec4b6]/25 text-zinc-50'
+        : 'bg-[#2ec4b6]/20 text-[#22252d]'
+    }
+    return isDarkMode.value ? 'bg-zinc-600/70 text-zinc-50' : 'bg-zinc-200/80 text-zinc-950'
+  }
+  return isDarkMode.value ? 'text-zinc-300' : 'text-zinc-700'
+}
+
+const optionCheckClass = (option: ModernSelectOption) => {
+  if (isCloneVariant.value && isSelected(option)) return 'text-[#22252d]'
+  return isDarkMode.value ? 'text-zinc-100' : 'text-zinc-900'
+}
 
 const updatePosition = () => {
   const trigger = triggerRef.value
