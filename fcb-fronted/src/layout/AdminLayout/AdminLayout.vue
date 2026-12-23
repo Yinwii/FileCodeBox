@@ -64,7 +64,7 @@
     <div class="flex h-full min-h-0 min-w-0 flex-1 flex-col">
       <!-- Header -->
       <header
-        class="theme-surface border-b transition-colors duration-300 h-16 backdrop-blur-xl"
+        class="theme-surface relative z-30 border-b transition-colors duration-300 h-16 backdrop-blur-xl"
       >
         <div class="flex h-16 items-center gap-3 px-4">
           <button
@@ -89,6 +89,15 @@
             >
               {{ headerActions.status }}
             </p>
+            <div class="relative z-50 shrink-0">
+              <ThemeSwitcher
+                :is-dark-mode="Boolean(isDarkMode)"
+                :theme-mode="themeMode"
+                :theme-skin="themeSkin"
+                @update:theme-mode="setThemeMode"
+                @update:theme-skin="setThemeSkin"
+              />
+            </div>
             <BaseButton
               v-for="action in headerActions?.actions ?? []"
               :key="action.key"
@@ -119,7 +128,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, inject, ref, onMounted, onUnmounted } from 'vue'
+import type { Ref } from 'vue'
 import {
   BoxIcon,
   MenuIcon,
@@ -133,9 +143,11 @@ import {
 } from 'lucide-vue-next'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ROUTE_NAMES, ROUTES } from '@/constants'
+import { ROUTE_NAMES, ROUTES, THEME_MODES, THEME_SKINS } from '@/constants'
+import type { ThemeMode, ThemeSkin } from '@/types'
 import { useAdminSession } from '@/composables'
 import BaseButton from '@/components/common/BaseButton.vue'
+import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue'
 import { provideAdminHeaderActions } from '@/composables/useAdminHeaderActions'
 
 interface MenuItem {
@@ -150,6 +162,11 @@ const route = useRoute()
 const { verifySession, logout } = useAdminSession()
 const { t } = useI18n()
 const headerActions = provideAdminHeaderActions()
+const isDarkMode = inject<Ref<boolean>>('isDarkMode', ref(false))
+const themeMode = inject<Ref<ThemeMode>>('themeMode', ref(THEME_MODES.SYSTEM))
+const themeSkin = inject<Ref<ThemeSkin>>('themeSkin', ref(THEME_SKINS.DEFAULT))
+const setThemeMode = inject<(mode: ThemeMode) => void>('setThemeMode', () => {})
+const setThemeSkin = inject<(skin: ThemeSkin) => void>('setThemeSkin', () => {})
 const menuItems: MenuItem[] = [
   {
     id: ROUTE_NAMES.DASHBOARD,

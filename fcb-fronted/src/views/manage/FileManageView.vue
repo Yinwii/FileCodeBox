@@ -362,36 +362,26 @@
                 {{ file.code }}
               </span>
             </td>
-            <td class="px-6 py-4">
-              <div class="flex min-w-0 items-center gap-3">
-                <div class="rounded-lg p-2" :class="[isDarkMode ? 'bg-gray-700' : 'bg-gray-100']">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex items-center gap-2.5">
+                <div class="shrink-0 rounded-lg p-2" :class="[isDarkMode ? 'bg-gray-700' : 'bg-gray-100']">
                   <FileTextIcon v-if="file.isTextFile" class="h-4 w-4" :class="[mutedTextClass]" />
                   <FileIcon v-else class="h-4 w-4" :class="[mutedTextClass]" />
                 </div>
-                <div class="min-w-0">
-                  <p class="truncate text-sm font-medium" :class="[primaryTextClass]">
-                    {{ file.displayName }}
-                  </p>
-                  <p class="mt-0.5 truncate text-xs" :class="[mutedTextClass]">
-                    {{ file.suffix || t('fileManage.textType') }}
-                  </p>
-                  <div class="mt-2 flex max-w-sm flex-wrap items-center gap-1.5">
-                    <span
-                      class="inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-xs font-medium"
-                      :class="getInsightBadgeClass(file.statusInsightSeverity)"
-                      :title="file.displayHealthAction"
-                    >
-                      {{ file.displayHealthState }}
-                    </span>
-                    <span
-                      class="max-w-[16rem] truncate text-xs"
-                      :class="[mutedTextClass]"
-                      :title="file.displayHealthAction"
-                    >
-                      {{ file.displayHealthAction }}
-                    </span>
-                  </div>
-                </div>
+                <span
+                  class="max-w-[20rem] truncate text-sm font-medium"
+                  :class="[primaryTextClass]"
+                  :title="file.displayName"
+                >
+                  {{ file.displayName }}
+                </span>
+                <span
+                  class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
+                  :class="getInsightBadgeClass(file.statusInsightSeverity)"
+                  :title="file.displayHealthAction"
+                >
+                  {{ file.displayHealthState }}
+                </span>
               </div>
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
@@ -411,14 +401,14 @@
               </span>
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
-              <div class="text-sm" :class="[primaryTextClass]">{{ file.displayUsage }}</div>
-              <div class="mt-0.5 text-xs" :class="[mutedTextClass]">
+              <span class="text-sm" :class="[primaryTextClass]">{{ file.displayUsage }}</span>
+              <span class="ml-2 text-xs" :class="[mutedTextClass]">
                 {{
                   file.remainingDownloadsValue === null
                     ? t('fileManage.unlimited')
                     : t('fileManage.remaining', { count: file.remainingDownloadsValue })
                 }}
-              </div>
+              </span>
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
               <span class="text-sm" :class="[primaryTextClass]">

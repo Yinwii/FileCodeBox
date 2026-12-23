@@ -71,7 +71,10 @@ export function useAppShell() {
   })
 
   provide('isDarkMode', isDarkMode)
+  provide('themeMode', themeMode)
   provide('themeSkin', themeSkin)
+  provide('setThemeMode', setThemeMode)
+  provide('setThemeSkin', setThemeSkin)
   provide('toggleTheme', toggleTheme)
   provide('isLoading', isLoading)
 
