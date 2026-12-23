@@ -1,4 +1,5 @@
 import { ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { THEME_MODES, THEME_SKINS } from '@/constants'
 import type { ThemeMode, ThemeSkin } from '@/types'
 import { useConfigStore } from '@/stores/configStore'
@@ -10,6 +11,7 @@ import {
 } from '@/utils/preference-storage'
 
 export function useTheme() {
+  const { t } = useI18n()
   const isDarkMode = ref(false)
   const themeMode = ref<ThemeMode>(THEME_MODES.SYSTEM)
   const themeSkin = ref<ThemeSkin>(THEME_SKINS.DEFAULT)
@@ -92,9 +94,9 @@ export function useTheme() {
   })
 
   const themeLabel = computed(() => {
-    if (themeMode.value === THEME_MODES.LIGHT) return '浅色模式'
-    if (themeMode.value === THEME_MODES.DARK) return '深色模式'
-    return '跟随系统'
+    if (themeMode.value === THEME_MODES.LIGHT) return t('theme.labels.light')
+    if (themeMode.value === THEME_MODES.DARK) return t('theme.labels.dark')
+    return t('theme.labels.system')
   })
 
   return {

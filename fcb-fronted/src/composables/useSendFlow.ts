@@ -379,8 +379,8 @@ export function useSendFlow() {
           await copyToClipboard(
             buildEncryptedShareLink(newRecord.retrieveCode, overrides.encryptKey),
             {
-              successMsg: '加密取件链接已复制到剪贴板',
-              errorMsg: '复制失败，请手动复制取件链接',
+              successMsg: t('feedback.encryptedLinkCopied'),
+              errorMsg: t('feedback.retrieveLinkCopyFailed'),
               notify: notifyCopyResult
             }
           )

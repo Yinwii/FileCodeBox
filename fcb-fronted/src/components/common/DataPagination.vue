@@ -7,8 +7,11 @@
       class="flex items-center text-sm"
       :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']"
     >
-      显示第 {{ (currentPage - 1) * pageSize + 1 }} 到
-      {{ Math.min(currentPage * pageSize, total) }} 条，共 {{ total }} 条
+      {{ t('common.paginationShowing', {
+        from: (currentPage - 1) * pageSize + 1,
+        to: Math.min(currentPage * pageSize, total),
+        total
+      }) }}
     </div>
 
     <div class="flex items-center space-x-2">
@@ -27,7 +30,7 @@
         ]"
       >
         <ChevronLeftIcon class="w-4 h-4" />
-        上一页
+        {{ t('common.previous') }}
       </button>
 
       <div class="flex items-center space-x-1">
@@ -68,7 +71,7 @@
               : 'bg-white/70 text-zinc-700 hover:bg-zinc-50'
         ]"
       >
-        下一页
+        {{ t('common.next') }}
         <ChevronRightIcon class="w-4 h-4" />
       </button>
     </div>
@@ -77,6 +80,7 @@
 
 <script setup lang="ts">
 import { inject, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-vue-next'
 
 interface Props {
@@ -91,6 +95,7 @@ defineEmits<{
   'page-change': [page: number]
 }>()
 
+const { t } = useI18n()
 const isDarkMode = inject('isDarkMode')
 
 // 计算总页数

@@ -2,7 +2,7 @@
   <div class="clone-shell" :class="{ 'clone-shell-dark': isDarkMode }">
     <header class="clone-header">
       <div class="clone-header-in">
-        <RouterLink to="/" class="clone-logo" aria-label="文件快递柜首页">
+        <RouterLink to="/" class="clone-logo" :aria-label="t('clone.homeLabel')">
           <span class="clone-logo-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="7" height="7" rx="1.5" />
@@ -11,7 +11,7 @@
               <rect x="14" y="14" width="7" height="7" rx="1.5" />
             </svg>
           </span>
-          <span class="clone-logo-text">文件<span>快递柜</span></span>
+          <span class="clone-logo-text">{{ t('clone.brandPrefix') }}<span>{{ t('clone.brandSuffix') }}</span></span>
         </RouterLink>
 
         <div class="clone-global-controls">
@@ -39,16 +39,16 @@
 
     <div class="clone-hero">
       <div class="clone-hero-in">
-        <span class="clone-sticker clone-sticker-s1">浏览器端加密</span>
-        <span class="clone-sticker clone-sticker-s2">免注册</span>
-        <h1>传文件<em>不用加好友</em></h1>
-        <p>上传 → 拿到取件码 → 对方凭码取件</p>
+        <span class="clone-sticker clone-sticker-s1">{{ t('clone.hero.stickerEncrypt') }}</span>
+        <span class="clone-sticker clone-sticker-s2">{{ t('clone.hero.stickerNoSignup') }}</span>
+        <h1>{{ t('clone.hero.titleA') }}<em>{{ t('clone.hero.titleB') }}</em></h1>
+        <p>{{ t('clone.hero.subtitle') }}</p>
       </div>
     </div>
 
     <main class="clone-main">
       <div class="clone-card">
-        <div class="clone-tabs" role="tablist" aria-label="寄件与取件">
+        <div class="clone-tabs" role="tablist" :aria-label="t('clone.tabs.ariaLabel')">
           <button
             type="button"
             role="tab"
@@ -56,7 +56,7 @@
             :class="{ active: activeTab === 'send' }"
             @click="switchTab('send')"
           >
-            寄 件
+            {{ t('clone.tabs.send') }}
           </button>
           <button
             type="button"
@@ -65,26 +65,26 @@
             :class="{ active: activeTab === 'pick' }"
             @click="switchTab('pick')"
           >
-            取 件
+            {{ t('clone.tabs.pick') }}
           </button>
         </div>
 
         <!-- 寄件面板 -->
-        <section v-if="activeTab === 'send'" class="clone-panel" aria-label="寄件" @paste.prevent="handlePaste">
-          <div class="clone-seg" role="tablist" aria-label="寄件类型">
+        <section v-if="activeTab === 'send'" class="clone-panel" :aria-label="t('clone.sendPanel.ariaLabel')" @paste.prevent="handlePaste">
+          <div class="clone-seg" role="tablist" :aria-label="t('clone.sendPanel.typeAriaLabel')">
             <button
               type="button"
               :class="{ active: sendType === 'file' }"
               @click="sendType = 'file'"
             >
-              文件
+              {{ t('clone.sendPanel.typeFile') }}
             </button>
             <button
               type="button"
               :class="{ active: sendType === 'text' }"
               @click="sendType = 'text'"
             >
-              文字
+              {{ t('clone.sendPanel.typeText') }}
             </button>
           </div>
 
@@ -118,13 +118,13 @@
                       <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
                     </svg>
                   </div>
-                  <span>点击或拖放文件</span><br />
+                  <span>{{ t('clone.sendPanel.dropHint') }}</span><br />
                   <span class="clone-size-hint">{{ uploadDescription }}</span>
                 </div>
                 <div v-else id="filePicked">
                   <div class="clone-fname">{{ pickedFileLabel }}</div>
                   <div class="clone-fmeta">{{ pickedFileMeta }}</div>
-                  <span class="clone-rm" @click.stop="clearPickedFiles">移除重选</span>
+                  <span class="clone-rm" @click.stop="clearPickedFiles">{{ t('clone.sendPanel.remove') }}</span>
                 </div>
               </div>
               <input
@@ -143,18 +143,18 @@
               v-model="textContent"
               class="clone-textarea"
               rows="6"
-              placeholder="把要传的文字粘贴到这里。勾选高强度加密后，文字会在浏览器里加密再上传。"
+              :placeholder="t('clone.sendPanel.textPlaceholder')"
             ></textarea>
 
             <div class="clone-opts">
               <span>
-                有效期
-                <select v-if="!burnAfterRead" v-model="expirationCombined" aria-label="有效期">
+                {{ t('clone.sendPanel.expiration') }}
+                <select v-if="!burnAfterRead" v-model="expirationCombined" :aria-label="t('clone.sendPanel.expiration')">
                   <option v-for="option in expirationChoices" :key="option.value" :value="option.value">
                     {{ option.label }}
                   </option>
                 </select>
-                <b v-else class="clone-exp-burn">取后即焚 · 1 次</b>
+                <b v-else class="clone-exp-burn">{{ t('clone.sendPanel.burnFixed') }}</b>
               </span>
               <button type="button" class="clone-records-link" @click="toggleSendDrawer">
                 {{ t('send.sendRecords') }}
@@ -162,18 +162,18 @@
             </div>
 
             <div class="clone-checks">
-              <label class="clone-check" title="密钥只放在取件链接里，服务器只存密文，必须用完整链接取件">
+              <label class="clone-check" :title="t('clone.sendPanel.encryptTitle')">
                 <input v-model="strongEncrypt" type="checkbox" :disabled="isSubmitting" />
                 <span class="clone-check-box" aria-hidden="true"></span>
                 <span class="clone-check-label">
-                  高强度加密
-                  <small>密钥只放在链接里，服务器只存密文</small>
+                  {{ t('clone.sendPanel.encryptLabel') }}
+                  <small>{{ t('clone.sendPanel.encryptDesc') }}</small>
                 </span>
               </label>
               <label
                 class="clone-check"
                 :class="{ disabled: !burnAvailable }"
-                :title="burnAvailable ? '对方取回一次后立即销毁，只能取这一次' : '当前站点未启用次数型有效期'"
+                :title="burnAvailable ? t('clone.sendPanel.burnTitle') : t('clone.sendPanel.burnUnavailable')"
               >
                 <input
                   v-model="burnAfterRead"
@@ -182,8 +182,8 @@
                 />
                 <span class="clone-check-box" aria-hidden="true"></span>
                 <span class="clone-check-label">
-                  阅后即焚
-                  <small>取回一次后立即销毁，不留副本</small>
+                  {{ t('clone.sendPanel.burnLabel') }}
+                  <small>{{ t('clone.sendPanel.burnDesc') }}</small>
                 </span>
               </label>
             </div>
@@ -196,10 +196,10 @@
                 :disabled="isSubmitting"
                 @click="submitSend"
               >
-                {{ isSubmitting ? t('send.submitting') : '加密并生成取件码' }}
+                {{ isSubmitting ? t('send.submitting') : t('clone.sendPanel.submit') }}
               </button>
               <button type="button" class="clone-btn clone-grey" @click="resetSend">
-                再寄一件
+                {{ t('clone.sendPanel.sendAnother') }}
               </button>
             </div>
 
@@ -207,7 +207,7 @@
               <i :style="{ width: `${uploadProgress}%` }"></i>
             </div>
             <div v-if="isSubmitting && uploadProgress > 0" class="clone-msg">
-              正在上传文件… {{ Math.round(uploadProgress) }}%
+              {{ t('clone.sendPanel.uploading', { progress: Math.round(uploadProgress) }) }}
             </div>
 
             <!-- 寄件成功结果（参考项目内联结果区） -->
@@ -219,8 +219,8 @@
                 </svg>
                 <span>{{
                   sentEncrypted
-                    ? '寄件成功，请把完整链接发给对方（高强度加密）'
-                    : '寄件成功，把取件码发给对方'
+                    ? t('clone.result.successEncrypted')
+                    : t('clone.result.successNormal')
                 }}</span>
               </div>
 
@@ -231,44 +231,44 @@
                     :key="index"
                     type="button"
                     class="clone-code-cell"
-                    :title="`点击复制取件码 ${sendResult.retrieveCode}`"
-                    :aria-label="`复制取件码 ${sendResult.retrieveCode}`"
+                    :title="t('clone.result.codeCellTitle', { code: sendResult.retrieveCode })"
+                    :aria-label="t('clone.result.codeCellAria', { code: sendResult.retrieveCode })"
                     @click="copySentRecordCode(sendResult)"
                   >
                     {{ char }}
                   </button>
                 </div>
-                <div class="clone-code-label">取 件 码 · 点 击 可 复 制</div>
+                <div class="clone-code-label">{{ t('clone.result.codeLabel') }}</div>
               </template>
 
               <div class="clone-field">
-                <input :value="sendResultLink" readonly aria-label="取件链接" @focus="selectInput" />
-                <button type="button" @click="copyResultLink(sendResult)">复制链接</button>
+                <input :value="sendResultLink" readonly :aria-label="t('clone.result.linkAria')" @focus="selectInput" />
+                <button type="button" @click="copyResultLink(sendResult)">{{ t('clone.result.copyLink') }}</button>
               </div>
 
               <p class="clone-note">
-                有效期：{{ sendResult.expiration }}；
+                {{ t('clone.result.expiration', { expiration: sendResult.expiration }) }}
                 <template v-if="sentEncrypted">
-                  对方必须点开完整链接取件，只凭取件码解不开。
+                  {{ t('clone.result.noteEncryptedLink') }}
                 </template>
                 <template v-else>
-                  对方点开链接就能直接下载，也可以只凭取件码在「取件」里输码取件。
+                  {{ t('clone.result.noteNormalLink') }}
                 </template>
               </p>
               <p class="clone-note">
                 {{
                   sentEncrypted
-                    ? '已开启高强度加密：密钥仅保存在完整链接中，服务器无法解密。'
+                    ? t('clone.result.noteEncryptedKey')
                     : sentBurn
-                      ? '阅后即焚：取回后这件就会销毁，只能取这一次。'
-                      : '取件码就是钥匙，别发到公开场合。'
+                      ? t('clone.result.noteBurn')
+                      : t('clone.result.noteCode')
                 }}
               </p>
 
               <div class="clone-result-extras">
                 <div class="clone-qr-box">
                   <QRCode :value="sendResultQrValue" :size="128" level="M" />
-                  <span>扫描二维码快速取件</span>
+                  <span>{{ t('clone.result.scanQr') }}</span>
                 </div>
                 <div class="clone-result-actions">
                   <button
@@ -277,7 +277,7 @@
                     class="clone-btn clone-grey"
                     @click="copySentRecordCode(sendResult)"
                   >
-                    复制取件码
+                    {{ t('clone.result.copyCode') }}
                   </button>
                   <button
                     v-if="!sentEncrypted"
@@ -285,7 +285,7 @@
                     class="clone-btn clone-grey"
                     @click="copySentRecordWgetCommand(sendResult)"
                   >
-                    复制 wget 命令
+                    {{ t('clone.result.copyWget') }}
                   </button>
                   <button
                     v-if="sentEncrypted"
@@ -293,23 +293,23 @@
                     class="clone-btn clone-grey"
                     @click="copyResultLink(sendResult)"
                   >
-                    复制完整取件链接
+                    {{ t('clone.result.copyFullLink') }}
                   </button>
                 </div>
               </div>
 
               <div style="margin-top: 14px">
-                <button type="button" class="clone-btn clone-grey" @click="resetSend">再寄一件</button>
+                <button type="button" class="clone-btn clone-grey" @click="resetSend">{{ t('clone.sendPanel.sendAnother') }}</button>
               </div>
             </div>
           </template>
         </section>
 
         <!-- 取件面板 -->
-        <section v-else class="clone-panel clone-panel-pick" aria-label="取件">
+        <section v-else class="clone-panel clone-panel-pick" :aria-label="t('clone.pickPanel.ariaLabel')">
           <div class="clone-pick-head">
-            <h2>输入取件码</h2>
-            <p>输入对方发来的 5 位取件码，或直接点开取件链接自动取件。</p>
+            <h2>{{ t('clone.pickPanel.title') }}</h2>
+            <p>{{ t('clone.pickPanel.desc') }}</p>
           </div>
 
           <form class="clone-otp" @submit.prevent="lookupCode">
@@ -325,7 +325,7 @@
               autocapitalize="characters"
               spellcheck="false"
               :class="{ filled: !!otpSlots[index] }"
-              :aria-label="`取件码第 ${index + 1} 位`"
+              :aria-label="t('clone.pickPanel.otpAria', { index: index + 1 })"
               @input="onOtpInput($event, index)"
               @keydown="onOtpKeyDown($event, index)"
               @paste.stop.prevent="onOtpPaste($event, index)"
@@ -339,9 +339,9 @@
               :disabled="isLookingUp"
               @click="lookupCode"
             >
-              {{ isLookingUp ? t('common.loading') : '查 询' }}
+              {{ isLookingUp ? t('common.loading') : t('clone.pickPanel.submit') }}
             </button>
-            <button type="button" class="clone-btn clone-grey" @click="resetPick">重置</button>
+            <button type="button" class="clone-btn clone-grey" @click="resetPick">{{ t('clone.pickPanel.reset') }}</button>
           </div>
 
           <div v-if="pickInfoLine" class="clone-info-line" v-html="pickInfoLine"></div>
@@ -355,12 +355,12 @@
                 <textarea id="textOut" class="clone-textarea clone-text-out" rows="8" readonly :value="displayPickContent"></textarea>
                 <div class="clone-text-out-btns">
                   <button type="button" class="clone-btn clone-grey" @click="copyTextOut">
-                    复制文字
+                    {{ t('clone.pickPanel.copyText') }}
                   </button>
                 </div>
               </div>
               <p v-else class="clone-enc-locked">
-                这是高强度加密的文字内容，请用寄件人发的完整链接打开取件，只输取件码解不开。
+                {{ t('clone.pickPanel.encryptedTextLocked') }}
               </p>
             </template>
 
@@ -373,7 +373,7 @@
                   <div class="clone-file-name">{{ pickDisplayFilename }}</div>
                   <div class="clone-file-size">
                     {{ pickResult.size }}
-                    <span v-if="pickIsEncryptedFile" class="clone-enc-tag">高强度加密 · 下载时浏览器解密</span>
+                    <span v-if="pickIsEncryptedFile" class="clone-enc-tag">{{ t('clone.pickPanel.encryptedFileTag') }}</span>
                   </div>
                 </div>
                 <button
@@ -381,7 +381,7 @@
                   class="clone-btn download-btn"
                   @click="downloadPickFile"
                 >
-                  下载
+                  {{ t('clone.pickPanel.download') }}
                 </button>
               </div>
               <button
@@ -389,7 +389,7 @@
                 class="clone-btn clone-cta clone-block-btn"
                 @click="downloadPickFile"
               >
-                一键下载全部
+                {{ t('clone.pickPanel.downloadAll') }}
               </button>
             </template>
 
@@ -400,29 +400,29 @@
               class="clone-btn clone-grey clone-block-btn clone-reply-send"
               @click="switchTab('send')"
             >
-              我也要寄件 →
+              {{ t('clone.pickPanel.sendToo') }}
             </button>
             <p class="clone-note clone-pick-note">
-              通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。
+              {{ t('clone.pickPanel.autoNote') }}
             </p>
           </template>
           <template v-else>
             <p class="clone-note clone-pick-note">
-              通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。
+              {{ t('clone.pickPanel.autoNote') }}
             </p>
             <div class="clone-pick-tips">
-              <b>取件小贴士</b>
+              <b>{{ t('clone.pickPanel.tipsTitle') }}</b>
               <ul>
-                <li>取件码是 5 位字母数字，不区分大小写。</li>
-                <li>「阅后即焚」的内容只能取一次，取走后立即销毁。</li>
-                <li>「高强度加密」的内容必须用寄件人发来的完整链接打开。</li>
+                <li>{{ t('clone.pickPanel.tip1') }}</li>
+                <li>{{ t('clone.pickPanel.tip2') }}</li>
+                <li>{{ t('clone.pickPanel.tip3') }}</li>
               </ul>
             </div>
           </template>
         </section>
       </div>
 
-      <div class="clone-feats" aria-label="服务特点">
+      <div class="clone-feats" :aria-label="t('clone.features.ariaLabel')">
         <article class="clone-feat clone-feat-1">
           <div class="clone-fi">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -431,7 +431,7 @@
               <path d="M10.6 11V9.6a1.4 1.4 0 0 1 2.8 0V11" />
             </svg>
           </div>
-          <b>加密</b><span>浏览器端加密</span>
+          <b>{{ t('clone.features.encryptTitle') }}</b><span>{{ t('clone.features.encryptText') }}</span>
         </article>
         <article class="clone-feat clone-feat-2">
           <div class="clone-fi">
@@ -440,7 +440,7 @@
               <path d="M12 7v5l3 3" />
             </svg>
           </div>
-          <b>限时</b><span>自动过期清理</span>
+          <b>{{ t('clone.features.expireTitle') }}</b><span>{{ t('clone.features.expireText') }}</span>
         </article>
         <article class="clone-feat clone-feat-3">
           <div class="clone-fi">
@@ -449,18 +449,18 @@
               <path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5" />
             </svg>
           </div>
-          <b>免注册</b><span>无需登录即可使用</span>
+          <b>{{ t('clone.features.noSignupTitle') }}</b><span>{{ t('clone.features.noSignupText') }}</span>
         </article>
       </div>
     </main>
 
     <footer class="clone-footer">
       <div class="clone-footer-in">
-        <span>文件快递柜 · 服务器只存密文</span>
+        <span>{{ t('clone.footer.brand') }}</span>
         <button type="button" class="clone-footer-link" @click="toggleSendDrawer">
-          查看我的寄件记录
+          {{ t('clone.footer.records') }}
         </button>
-        <span>安全 · 快速 · 免费</span>
+        <span>{{ t('clone.footer.slogan') }}</span>
       </div>
     </footer>
 
@@ -515,7 +515,7 @@ import type {
   ThemeSkin
 } from '@/types'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const isDarkMode = inject<Ref<boolean>>('isDarkMode', ref(false))
@@ -582,12 +582,18 @@ const pickedFileLabel = computed(() => {
   if (selectedFile.value) return selectedFile.value.name
   const files = selectedFiles.value
   if (files.length === 1) return files[0].name
-  return `${files.length} 个文件 · ${files[0]?.name ?? ''}`
+  return t('clone.sendPanel.multiFiles', {
+    count: files.length,
+    name: files[0]?.name ?? ''
+  })
 })
 const pickedFileMeta = computed(() => {
   if (selectedFile.value) return getStorageUnit(selectedFile.value.size)
   const total = selectedFiles.value.reduce((sum, file) => sum + file.size, 0)
-  return `${selectedFiles.value.length} 个文件 · ${getStorageUnit(total)}`
+  return t('clone.sendPanel.multiFilesMeta', {
+    count: selectedFiles.value.length,
+    size: getStorageUnit(total)
+  })
 })
 const clearPickedFiles = () => {
   selectedFile.value = null
@@ -620,24 +626,33 @@ const expirationChoices = computed(() => {
     const values = valueSets[method] ?? [1]
     for (const value of values) {
       if (!isExpirationWithinLimit(method, String(value), config.max_save_seconds || 0)) continue
-      const display = method === 'forever' ? '永久有效' : `${value} ${getUnit(method)}`
+      const display =
+        method === 'forever'
+          ? t('clone.sendPanel.forever')
+          : `${value} ${getUnit(method, value)}`
       options.push({ value: `${method}:${value}`, label: display })
     }
   }
   return options.length > 0
     ? options
-    : [{ value: `${expirationMethod.value}:${expirationValue.value}`, label: '1 天' }]
+    : [
+        {
+          value: `${expirationMethod.value}:${expirationValue.value}`,
+          label: `${expirationValue.value} ${getUnit(expirationMethod.value, expirationValue.value)}`
+        }
+      ]
 })
-const getUnit = (method: string) => {
+const getUnit = (method: string, amount?: string | number) => {
+  const single = amount != null && amount !== '' && Number(amount) === 1
   switch (method) {
     case 'minute':
-      return '分钟'
+      return t(single ? 'clone.sendPanel.units.minute' : 'clone.sendPanel.units.minutes')
     case 'hour':
-      return '小时'
+      return t(single ? 'clone.sendPanel.units.hour' : 'clone.sendPanel.units.hours')
     case 'day':
-      return '天'
+      return t(single ? 'clone.sendPanel.units.day' : 'clone.sendPanel.units.days')
     case 'count':
-      return '次'
+      return t(single ? 'clone.sendPanel.units.time' : 'clone.sendPanel.units.times')
     default:
       return ''
   }
@@ -668,13 +683,13 @@ watch(burnAvailable, (available) => {
 })
 const sendOptionHint = computed(() => {
   if (strongEncrypt.value && burnAfterRead.value) {
-    return '已开启高强度加密 + 阅后即焚：密钥只放在取件链接里，服务器只存密文；对方取回一次后立即销毁。'
+    return t('clone.sendPanel.hintBoth')
   }
   if (strongEncrypt.value) {
-    return '已开启高强度加密：密钥只放在取件链接里，服务器只存密文；对方必须用完整链接取件。'
+    return t('clone.sendPanel.hintEncrypt')
   }
   if (burnAfterRead.value) {
-    return '已开启阅后即焚：对方取回一次后立即销毁，只能取这一次。'
+    return t('clone.sendPanel.hintBurn')
   }
   return ''
 })
@@ -730,8 +745,8 @@ const sendResultQrValue = computed(() =>
 const copyResultLink = async (record: SentFileRecord) => {
   if (sentMeta.value && sentMeta.value.key && sentMeta.value.code === record.retrieveCode) {
     await copyToClipboard(sendResultLink.value, {
-      successMsg: '取件链接已复制到剪贴板',
-      errorMsg: '复制失败，请手动复制取件链接',
+      successMsg: t('clone.copy.linkCopied'),
+      errorMsg: t('clone.copy.linkFailed'),
       notify: (message, kind) => alertStore.showAlert(message, kind)
     })
     return
@@ -742,8 +757,8 @@ const copyRecordLink = async (record: SentFileRecord) => {
   const key = readEncryptKey(record.retrieveCode)
   if (key) {
     await copyToClipboard(buildEncryptedShareLink(record.retrieveCode, key), {
-      successMsg: '加密取件链接已复制到剪贴板',
-      errorMsg: '复制失败，请手动复制取件链接',
+      successMsg: t('clone.copy.encryptedLinkCopied'),
+      errorMsg: t('clone.copy.linkFailed'),
       notify: (message, kind) => alertStore.showAlert(message, kind)
     })
     return
@@ -797,35 +812,45 @@ const pickReadyMsg = computed(() => {
   if (pickResult.value.downloadUrl) {
     if (pickIsEncryptedFile.value) {
       return pickDecryptKey.value
-        ? '已就绪：文件为高强度加密，点击下方「下载」会在浏览器里解密并保存：'
-        : '这是高强度加密件，请用寄件人发的完整链接打开取件，只输取件码解不开。'
+        ? t('clone.pickPanel.readyEncrypted')
+        : t('clone.pickPanel.encryptedLocked')
     }
-    return '已就绪：点击下方「下载」保存文件：'
+    return t('clone.pickPanel.ready')
   }
-  return '文件已就绪：'
+  return t('clone.pickPanel.fileReady')
 })
 const pickBurnNote = computed(() => {
   if (!pickResult.value || !pickMeta.value || pickMeta.value.expired_count !== 1) return ''
   if (pickResult.value.content) {
-    return '阅后即焚：本次取件后已销毁，再次查询会提示文件已过期。'
+    return t('clone.pickPanel.burnNoteText')
   }
-  return '阅后即焚：下载一次后立即销毁，请及时保存。'
+  return t('clone.pickPanel.burnNoteFile')
 })
 const pickInfoLine = computed(() => {
   const meta = pickMeta.value
   if (!meta) return ''
   const encryptedFile = Boolean(meta.name && isEncryptedFileName(meta.name))
-  const typeLabel = meta.is_text || meta.type === 'text' ? '文字' : encryptedFile ? '加密文件' : '文件'
+  const typeLabel =
+    meta.is_text || meta.type === 'text'
+      ? t('clone.pickPanel.typeText')
+      : encryptedFile
+        ? t('clone.pickPanel.typeEncryptedFile')
+        : t('clone.pickPanel.typeFile')
   const sizeLabel = getStorageUnit(meta.size)
+  const dateLocale = locale.value === 'en-US' ? 'en-US' : 'zh-CN'
   const expireLabel =
     meta.expired_count != null && meta.expired_count >= 0
       ? meta.expired_count === 1
-        ? '剩余 1 次（阅后即焚）'
-        : `剩余 ${meta.expired_count} 次`
+        ? t('clone.pickPanel.remainingOneBurn')
+        : t('clone.pickPanel.remainingCount', { count: meta.expired_count })
       : meta.expired_at
-        ? new Date(meta.expired_at).toLocaleString('zh-CN', { hour12: false })
-        : '未设置'
-  return `类型：<b>${typeLabel}</b> · 大小：<b>${sizeLabel}</b> · 到期：<b>${expireLabel}</b>`
+        ? new Date(meta.expired_at).toLocaleString(dateLocale, { hour12: false })
+        : t('clone.pickPanel.notSet')
+  return t('clone.pickPanel.infoLine', {
+    type: typeLabel,
+    size: sizeLabel,
+    expire: expireLabel
+  })
 })
 const resolveDecryptKey = (targetCode: string) => {
   const queryKey = route.query.key
@@ -894,7 +919,9 @@ const lookupCode = async () => {
   resetInspection()
 
   if (joinedOtp.value.length < otpSlots.value.length) {
-    pickMessage.value = `取件码还差 ${otpSlots.value.length - joinedOtp.value.length} 位。`
+    pickMessage.value = t('clone.pickPanel.codeShort', {
+      count: otpSlots.value.length - joinedOtp.value.length
+    })
     pickMessageType.value = 'err'
     void focusOtp(joinedOtp.value.length)
     return
@@ -912,13 +939,13 @@ const lookupCode = async () => {
       pickDecryptKey.value = key
       if (pickResult.value.content && isEncryptedText(pickResult.value.content)) {
         if (!key) {
-          pickMessage.value = '这是高强度加密件，请用寄件人发的完整链接打开取件，只输取件码解不开。'
+          pickMessage.value = t('clone.pickPanel.encryptedLocked')
           pickMessageType.value = 'err'
         } else {
           try {
             decryptedText.value = decryptText(pickResult.value.content, key)
           } catch {
-            pickMessage.value = '解密失败：链接里的密钥不正确，或内容已损坏。'
+            pickMessage.value = t('clone.pickPanel.decryptFailed')
             pickMessageType.value = 'err'
           }
         }
@@ -958,14 +985,14 @@ const downloadPickFile = async () => {
   if (pickIsEncryptedFile.value) {
     const key = pickDecryptKey.value || resolveDecryptKey(result.code)
     if (!key) {
-      pickMessage.value = '这是高强度加密件，请用寄件人发的完整链接打开取件，只输取件码解不开。'
+      pickMessage.value = t('clone.pickPanel.encryptedLocked')
       pickMessageType.value = 'err'
       return
     }
     pickDecryptKey.value = key
     try {
       const response = await fetch(url)
-      if (!response.ok) throw new Error(`下载失败（${response.status}）`)
+      if (!response.ok) throw new Error(t('clone.pickPanel.downloadFailed', { status: response.status }))
       const payload = new Uint8Array(await response.arrayBuffer())
       const plain = decryptBytes(payload, key)
       const blob = new Blob([
@@ -980,11 +1007,13 @@ const downloadPickFile = async () => {
       anchor.remove()
       setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000)
       if (pickBurnNote.value) {
-        pickMessage.value = '已解密并开始下载；阅后即焚的件已销毁，无法再次取件。'
+        pickMessage.value = t('clone.pickPanel.decryptedDownloaded')
         pickMessageType.value = 'ok'
       }
     } catch (err: unknown) {
-      pickMessage.value = `解密下载失败：${getErrorMessage(err, '请确认链接里的密钥是否正确')}`
+      pickMessage.value = t('clone.pickPanel.decryptDownloadFailed', {
+        reason: getErrorMessage(err, t('clone.pickPanel.checkKey'))
+      })
       pickMessageType.value = 'err'
     }
     return

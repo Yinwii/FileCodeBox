@@ -1,7 +1,8 @@
-import { computed, ref, reactive } from 'vue'
+import { computed, ref, reactive, watch } from 'vue'
 import { StatsService } from '@/services'
 import type { DashboardData, DashboardHealthSummary, DashboardViewData } from '@/types'
 import { formatFileSize, getErrorMessage } from '@/utils/common'
+import i18n from '@/i18n'
 
 type UseDashboardStatsOptions = {
   loadFailedMessage?: string
@@ -59,7 +60,7 @@ const formatDuration = (startTimestamp: number | null) => {
   const uptime = Date.now() - startTimestamp
   const days = Math.floor(uptime / (24 * 60 * 60 * 1000))
   const hours = Math.floor((uptime % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000))
-  return `${days}天${hours}小时`
+  return i18n.global.t('feedback.durationDaysHours', { days, hours })
 }
 
 const healthSummaryKeys: (keyof DashboardHealthSummary)[] = [
@@ -97,6 +98,15 @@ export function useDashboardStats(options: UseDashboardStatsOptions = {}) {
   const lastUpdatedAt = ref<Date | null>(null)
   const lastUpdatedText = computed(() =>
     lastUpdatedAt.value ? lastUpdatedAt.value.toLocaleString() : '-'
+  )
+
+  watch(
+    () => i18n.global.locale.value,
+    () => {
+      if (dashboardData.sysUptime != null) {
+        dashboardData.sysUptimeText = formatDuration(dashboardData.sysUptime)
+      }
+    }
   )
 
   const fetchDashboardData = async () => {

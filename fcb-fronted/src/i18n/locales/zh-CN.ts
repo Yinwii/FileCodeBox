@@ -11,6 +11,7 @@ export default {
     back: '返回',
     next: '下一页',
     previous: '上一页',
+    paginationShowing: '显示第 {from} 到 {to} 条，共 {total} 条',
     loading: '加载中...',
     noData: '暂无数据',
     success: '成功',
@@ -791,6 +792,19 @@ export default {
       keywords: 'SEO 关键词',
       themeSelection: '界面主题',
       backgroundImage: '背景图片',
+      appearance: {
+        title: '默认外观',
+        defaultSkin: '默认皮肤',
+        skinDefault: '默认主题（简洁现代）',
+        skinClone: '文件快递柜（奶油描边）',
+        defaultMode: '默认明暗模式',
+        modeSystem: '跟随系统',
+        modeLight: '浅色',
+        modeDark: '深色',
+        forceOverride: '强制覆盖访客本地选择',
+        forceOverrideHelp:
+          '关闭时仅在访客首次打开或清空浏览器缓存时使用以上默认主题，访客仍可自行切换；开启后所有访客打开页面都会被重置为以上默认主题，无需手动切换。'
+      },
       backgroundImagePlaceholder: 'https://example.com/background.jpg',
       backgroundImageHelp: '用于发送页和取件页背景，需填写完整的 http(s) 图片地址，留空则使用默认背景。',
       robotsFile: 'Robots.txt 配置',
@@ -1087,5 +1101,227 @@ export default {
     autoCopyLink: '自动复制取件码链接',
     delayedLoading: '使用 onMounted 钩子延迟加载一些非关键资源或初始化',
     nonCriticalInit: '这里可以放置一些非立即需要的初始化代码'
+  },
+
+  // 主题切换
+  theme: {
+    skinDefault: '默认',
+    skinClone: '快递柜',
+    cloneBadge: '柜',
+    triggerAria: '切换主题，当前{skin}',
+    settingsAria: '主题设置',
+    skinGroup: '外观皮肤',
+    modeGroup: '明暗模式',
+    toggleAria: '切换主题',
+    modes: {
+      light: '浅色',
+      dark: '深色',
+      system: '系统'
+    },
+    skins: {
+      defaultLabel: '默认主题',
+      defaultHint: '简洁现代',
+      cloneLabel: '文件快递柜',
+      cloneHint: '奶油描边'
+    },
+    labels: {
+      light: '浅色模式',
+      dark: '深色模式',
+      system: '跟随系统'
+    }
+  },
+
+  // 登录页
+  login: {
+    title: '登录',
+    username: '用户名',
+    password: '密码',
+    passwordPlaceholder: '密码',
+    submitting: '登录中...',
+    submit: '登录'
+  },
+
+  // 记录详情
+  recordDetail: {
+    secureEncryption: '安全加密',
+    code: '取件码',
+    wgetDownload: 'wget下载',
+    copyWgetHint: '点击复制wget命令',
+    scanQr: '扫描二维码快速取件',
+    copyLink: '复制取件链接'
+  },
+
+  // 通用反馈消息
+  feedback: {
+    copySuccess: '复制成功',
+    copyFailedManual: '复制失败，请手动复制',
+    retrieveLinkCopied: '取件链接已复制到剪贴板',
+    retrieveLinkCopyFailed: '复制失败，请手动复制取件链接',
+    retrieveCodeCopied: '取件码已复制到剪贴板',
+    retrieveCodeCopyFailed: '复制失败，请手动复制取件码',
+    wgetCopied: '命令已复制到剪贴板',
+    wgetCopyFailed: '复制失败，请手动复制命令',
+    encryptedLinkCopied: '加密取件链接已复制到剪贴板',
+    fileTooLarge: '文件大小不能超过 {size}MB',
+    uploadSessionMissing: '上传会话不存在或已过期',
+    serverErrorRetry: '服务器错误，请稍后重试',
+    uploadFailedRetry: '上传失败，请重试',
+    initUploadFailed: '初始化上传失败',
+    uploadSuccess: '文件上传成功！',
+    s3UploadFailed: 'S3 上传失败',
+    confirmUploadFailed: '确认上传失败',
+    proxyUploadFailed: '代理上传失败',
+    uploadCanceled: '上传已取消',
+    uploadSessionExpired: '上传会话已过期',
+    packagingFiles: '正在打包文件...',
+    configFetchFailed: '获取配置失败',
+    configUpdateSuccess: '配置更新成功！',
+    configUpdateFailed: '更新配置失败',
+    loginInvalidPassword: '无效的密码',
+    loginPasswordTooShort: '密码长度至少为6位',
+    loginNoToken: '登录失败：未获取到有效令牌',
+    loginFailed: '登录失败',
+    durationDaysHours: '{days}天{hours}小时'
+  },
+
+  // 文件快递柜复刻页
+  clone: {
+    brandPrefix: '文件',
+    brandSuffix: '快递柜',
+    homeLabel: '文件快递柜首页',
+    hero: {
+      stickerEncrypt: '浏览器端加密',
+      stickerNoSignup: '免注册',
+      titleA: '传文件',
+      titleB: '不用加好友',
+      titlePick: '取文件',
+      subtitle: '上传 → 拿到取件码 → 对方凭码取件',
+      subtitlePick: '输入取件码 → 查看或下载文件',
+      badgePickup: '口令取件',
+      badgeNoSignup: '免注册',
+      badgeExpire: '自动过期'
+    },
+    tabs: {
+      ariaLabel: '寄件与取件',
+      send: '寄 件',
+      pick: '取 件'
+    },
+    sendPanel: {
+      ariaLabel: '寄件',
+      typeAriaLabel: '寄件类型',
+      typeFile: '文件',
+      typeText: '文字',
+      dropHint: '点击或拖放文件',
+      remove: '移除重选',
+      textPlaceholder: '把要传的文字粘贴到这里。勾选高强度加密后，文字会在浏览器里加密再上传。',
+      expiration: '有效期',
+      burnFixed: '取后即焚 · 1 次',
+      encryptLabel: '高强度加密',
+      encryptTitle: '密钥只放在取件链接里，服务器只存密文，必须用完整链接取件',
+      encryptDesc: '密钥只放在链接里，服务器只存密文',
+      burnLabel: '阅后即焚',
+      burnTitle: '对方取回一次后立即销毁，只能取这一次',
+      burnUnavailable: '当前站点未启用次数型有效期',
+      burnDesc: '取回一次后立即销毁，不留副本',
+      submit: '加密并生成取件码',
+      sendAnother: '再寄一件',
+      uploading: '正在上传文件… {progress}%',
+      hintBoth:
+        '已开启高强度加密 + 阅后即焚：密钥只放在取件链接里，服务器只存密文；对方取回一次后立即销毁。',
+      hintEncrypt:
+        '已开启高强度加密：密钥只放在取件链接里，服务器只存密文；对方必须用完整链接取件。',
+      hintBurn: '已开启阅后即焚：对方取回一次后立即销毁，只能取这一次。',
+      forever: '永久有效',
+      multiFiles: '{count} 个文件 · {name}',
+      multiFilesMeta: '{count} 个文件 · {size}',
+      units: {
+        minute: '分钟',
+        minutes: '分钟',
+        hour: '小时',
+        hours: '小时',
+        day: '天',
+        days: '天',
+        time: '次',
+        times: '次'
+      }
+    },
+    result: {
+      successEncrypted: '寄件成功，请把完整链接发给对方（高强度加密）',
+      successNormal: '寄件成功，把取件码发给对方',
+      codeCellTitle: '点击复制取件码 {code}',
+      codeCellAria: '复制取件码 {code}',
+      codeLabel: '取 件 码 · 点 击 可 复 制',
+      linkAria: '取件链接',
+      copyLink: '复制链接',
+      expiration: '有效期：{expiration}；',
+      noteEncryptedLink: '对方必须点开完整链接取件，只凭取件码解不开。',
+      noteNormalLink: '对方点开链接就能直接下载，也可以只凭取件码在「取件」里输码取件。',
+      noteEncryptedKey: '已开启高强度加密：密钥仅保存在完整链接中，服务器无法解密。',
+      noteBurn: '阅后即焚：取回后这件就会销毁，只能取这一次。',
+      noteCode: '取件码就是钥匙，别发到公开场合。',
+      scanQr: '扫描二维码快速取件',
+      copyCode: '复制取件码',
+      copyWget: '复制 wget 命令',
+      copyFullLink: '复制完整取件链接'
+    },
+    pickPanel: {
+      ariaLabel: '取件',
+      title: '输入取件码',
+      desc: '输入对方发来的 5 位取件码，或直接点开取件链接自动取件。',
+      otpAria: '取件码第 {index} 位',
+      submit: '查 询',
+      reset: '重置',
+      copyText: '复制文字',
+      encryptedTextLocked: '这是高强度加密的文字内容，请用寄件人发的完整链接打开取件，只输取件码解不开。',
+      encryptedFileTag: '高强度加密 · 下载时浏览器解密',
+      download: '下载',
+      downloadAll: '一键下载全部',
+      sendToo: '我也要寄件 →',
+      autoNote: '通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。',
+      tipsTitle: '取件小贴士',
+      tip1: '取件码是 5 位字母数字，不区分大小写。',
+      tip2: '「阅后即焚」的内容只能取一次，取走后立即销毁。',
+      tip3: '「高强度加密」的内容必须用寄件人发来的完整链接打开。',
+      readyEncrypted: '已就绪：文件为高强度加密，点击下方「下载」会在浏览器里解密并保存：',
+      encryptedLocked: '这是高强度加密件，请用寄件人发的完整链接打开取件，只输取件码解不开。',
+      ready: '已就绪：点击下方「下载」保存文件：',
+      fileReady: '文件已就绪：',
+      burnNoteText: '阅后即焚：本次取件后已销毁，再次查询会提示文件已过期。',
+      burnNoteFile: '阅后即焚：下载一次后立即销毁，请及时保存。',
+      typeText: '文字',
+      typeEncryptedFile: '加密文件',
+      typeFile: '文件',
+      remainingOneBurn: '剩余 1 次（阅后即焚）',
+      remainingCount: '剩余 {count} 次',
+      notSet: '未设置',
+      infoLine: '类型：<b>{type}</b> · 大小：<b>{size}</b> · 到期：<b>{expire}</b>',
+      codeShort: '取件码还差 {count} 位。',
+      decryptFailed: '解密失败：链接里的密钥不正确，或内容已损坏。',
+      downloadFailed: '下载失败（{status}）',
+      decryptedDownloaded: '已解密并开始下载；阅后即焚的件已销毁，无法再次取件。',
+      decryptDownloadFailed: '解密下载失败：{reason}',
+      checkKey: '请确认链接里的密钥是否正确'
+    },
+    features: {
+      ariaLabel: '服务特点',
+      codeTitle: '口令取件',
+      codeText: '取件码直达，无需登录',
+      encryptTitle: '加密',
+      encryptText: '浏览器端加密',
+      expireTitle: '限时',
+      expireText: '自动过期清理',
+      noSignupTitle: '免注册',
+      noSignupText: '无需登录即可使用'
+    },
+    footer: {
+      brand: '文件快递柜 · 服务器只存密文',
+      records: '查看我的寄件记录',
+      slogan: '安全 · 快速 · 免费'
+    },
+    copy: {
+      linkCopied: '取件链接已复制到剪贴板',
+      encryptedLinkCopied: '加密取件链接已复制到剪贴板',
+      linkFailed: '复制失败，请手动复制取件链接'
+    }
   }
 }

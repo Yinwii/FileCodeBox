@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { CheckIcon, MonitorIcon, MoonIcon, PaletteIcon, SunIcon } from 'lucide-vue-next'
 import { THEME_MODES, THEME_SKINS } from '@/constants'
 import type { ThemeMode, ThemeSkin } from '@/types'
 
+const { t } = useI18n()
 const props = defineProps<{
   isDarkMode: boolean
   themeMode: ThemeMode
@@ -16,18 +18,28 @@ const emit = defineEmits<{
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
-const skinLabel = computed(() => (props.themeSkin === THEME_SKINS.CLONE ? '快递柜' : '默认'))
+const skinLabel = computed(() =>
+  props.themeSkin === THEME_SKINS.CLONE ? t('theme.skinClone') : t('theme.skinDefault')
+)
 
-const colorModes = [
-  { value: THEME_MODES.LIGHT, label: '浅色', icon: SunIcon },
-  { value: THEME_MODES.DARK, label: '深色', icon: MoonIcon },
-  { value: THEME_MODES.SYSTEM, label: '系统', icon: MonitorIcon }
-] as const
+const colorModes = computed(() => [
+  { value: THEME_MODES.LIGHT, label: t('theme.modes.light'), icon: SunIcon },
+  { value: THEME_MODES.DARK, label: t('theme.modes.dark'), icon: MoonIcon },
+  { value: THEME_MODES.SYSTEM, label: t('theme.modes.system'), icon: MonitorIcon }
+])
 
-const skins = [
-  { value: THEME_SKINS.DEFAULT, label: '默认主题', hint: '简洁现代' },
-  { value: THEME_SKINS.CLONE, label: '文件快递柜', hint: '奶油描边' }
-] as const
+const skins = computed(() => [
+  {
+    value: THEME_SKINS.DEFAULT,
+    label: t('theme.skins.defaultLabel'),
+    hint: t('theme.skins.defaultHint')
+  },
+  {
+    value: THEME_SKINS.CLONE,
+    label: t('theme.skins.cloneLabel'),
+    hint: t('theme.skins.cloneHint')
+  }
+])
 
 const closeOnOutside = (event: MouseEvent) => {
   if (open.value && !root.value?.contains(event.target as Node)) open.value = false
@@ -56,7 +68,7 @@ onBeforeUnmount(() => {
           ? 'border-white/10 bg-zinc-800/80 text-zinc-100 hover:bg-zinc-700'
           : 'border-slate-200/50 bg-white/80 text-slate-600 hover:text-slate-900'
       "
-      :aria-label="`切换主题，当前${skinLabel}`"
+      :aria-label="t('theme.triggerAria', { skin: skinLabel })"
       :aria-expanded="open"
       @click="open = !open"
     >
@@ -74,9 +86,9 @@ onBeforeUnmount(() => {
             : 'border-slate-200 bg-white/95 text-slate-900'
         "
         role="dialog"
-        aria-label="主题设置"
+        :aria-label="t('theme.settingsAria')"
       >
-        <p class="px-3 pb-2 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] opacity-50">外观皮肤</p>
+        <p class="px-3 pb-2 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] opacity-50">{{ t('theme.skinGroup') }}</p>
         <button
           v-for="skin in skins"
           :key="skin.value"
@@ -89,7 +101,7 @@ onBeforeUnmount(() => {
             class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-xs font-black"
             :class="skin.value === THEME_SKINS.CLONE ? 'border-black bg-[#ffd9e5] text-black' : 'border-current bg-white text-black'"
           >
-            {{ skin.value === THEME_SKINS.CLONE ? '柜' : 'F' }}
+            {{ skin.value === THEME_SKINS.CLONE ? t('theme.cloneBadge') : 'F' }}
           </span>
           <span class="min-w-0 flex-1">
             <span class="block text-sm font-semibold">{{ skin.label }}</span>
@@ -99,7 +111,7 @@ onBeforeUnmount(() => {
         </button>
 
         <div class="my-2 h-px bg-current opacity-10" />
-        <p class="px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.16em] opacity-50">明暗模式</p>
+        <p class="px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.16em] opacity-50">{{ t('theme.modeGroup') }}</p>
         <div class="grid grid-cols-3 gap-1 px-1 pb-1">
           <button
             v-for="mode in colorModes"

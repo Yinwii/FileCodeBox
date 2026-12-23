@@ -3,6 +3,9 @@
  */
 
 import { buildRetrieveUrl, buildWgetCommand } from '@/utils/share-url'
+import i18n from '@/i18n'
+
+const { t } = i18n.global
 
 type CopyNotifyType = 'success' | 'error'
 
@@ -24,8 +27,8 @@ export const copyToClipboard = async (
   options: CopyOptions = {}
 ): Promise<boolean> => {
   const {
-    successMsg = '复制成功',
-    errorMsg = '复制失败，请手动复制',
+    successMsg = t('feedback.copySuccess'),
+    errorMsg = t('feedback.copyFailedManual'),
     showMsg = true,
     notify
   } = options
@@ -76,8 +79,8 @@ export const copyRetrieveLink = async (
 ): Promise<boolean> => {
   const link = buildRetrieveUrl(code)
   return copyToClipboard(link, {
-    successMsg: '取件链接已复制到剪贴板',
-    errorMsg: '复制失败，请手动复制取件链接',
+    successMsg: t('feedback.retrieveLinkCopied'),
+    errorMsg: t('feedback.retrieveLinkCopyFailed'),
     ...options
   })
 }
@@ -92,8 +95,8 @@ export const copyRetrieveCode = async (
   options: Pick<CopyOptions, 'notify' | 'showMsg'> = {}
 ): Promise<boolean> => {
   return copyToClipboard(code, {
-    successMsg: '取件码已复制到剪贴板',
-    errorMsg: '复制失败，请手动复制取件码',
+    successMsg: t('feedback.retrieveCodeCopied'),
+    errorMsg: t('feedback.retrieveCodeCopyFailed'),
     ...options
   })
 }
@@ -105,8 +108,8 @@ export const copyWgetCommand = (
 ) => {
   const command = buildWgetCommand(retrieveCode, fileName)
   void copyToClipboard(command, {
-    successMsg: '命令已复制到剪贴板',
-    errorMsg: '复制失败，请手动复制命令',
+    successMsg: t('feedback.wgetCopied'),
+    errorMsg: t('feedback.wgetCopyFailed'),
     ...options
   })
 }

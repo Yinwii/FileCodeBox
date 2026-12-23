@@ -3,19 +3,19 @@
     <div class="clone-brand-mark" :aria-label="title">
       <component :is="headerIcon" :stroke-width="2.2" />
     </div>
-    <div class="clone-badges" aria-label="产品特点">
-      <span>口令取件</span>
-      <span>免注册</span>
-      <span>自动过期</span>
+    <div class="clone-badges" :aria-label="t('clone.features.ariaLabel')">
+      <span>{{ t('clone.hero.badgePickup') }}</span>
+      <span>{{ t('clone.hero.badgeNoSignup') }}</span>
+      <span>{{ t('clone.hero.badgeExpire') }}</span>
     </div>
     <h1>
-      {{ mode === 'send' ? '传文件' : '取文件' }}
-      <em>不用加好友</em>
+      {{ mode === 'send' ? t('clone.hero.titleA') : t('clone.hero.titlePick') }}
+      <em>{{ t('clone.hero.titleB') }}</em>
     </h1>
-    <p>{{ mode === 'send' ? '上传 → 拿到取件码 → 对方凭码取件' : '输入取件码 → 查看或下载文件' }}</p>
-    <nav class="clone-route-switch" aria-label="寄件与取件">
-      <RouterLink to="/send" :class="{ active: mode === 'send' }">寄件</RouterLink>
-      <RouterLink to="/" :class="{ active: mode === 'retrieve' }">取件</RouterLink>
+    <p>{{ mode === 'send' ? t('clone.hero.subtitle') : t('clone.hero.subtitlePick') }}</p>
+    <nav class="clone-route-switch" :aria-label="t('clone.tabs.ariaLabel')">
+      <RouterLink to="/send" :class="{ active: mode === 'send' }">{{ t('clone.tabs.send') }}</RouterLink>
+      <RouterLink to="/" :class="{ active: mode === 'retrieve' }">{{ t('clone.tabs.pick') }}</RouterLink>
     </nav>
   </div>
 
@@ -56,6 +56,7 @@
 
 <script setup lang="ts">
 import { computed, inject } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { CloudDownloadIcon, SendIcon } from 'lucide-vue-next'
 import { useInjectedThemeSkin } from '@/composables'
@@ -76,6 +77,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 defineEmits<Emits>()
 
+const { t } = useI18n()
 const isDarkMode = inject('isDarkMode')
 const themeSkin = useInjectedThemeSkin()
 const headerIcon = computed(() => (props.mode === 'send' ? SendIcon : CloudDownloadIcon))

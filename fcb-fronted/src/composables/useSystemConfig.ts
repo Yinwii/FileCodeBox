@@ -1,4 +1,5 @@
 import { ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ConfigService } from '@/services'
 import { useAlertStore } from '@/stores/alertStore'
 import { useConfigStore } from '@/stores/configStore'
@@ -25,6 +26,7 @@ type ConfigFlagKey =
 const SECONDS_PER_DAY = 24 * 60 * 60
 
 export function useSystemConfig() {
+  const { t } = useI18n()
   const alertStore = useAlertStore()
   const configStore = useConfigStore()
 
@@ -128,7 +130,7 @@ export function useSystemConfig() {
 
         return config.value
       } else {
-        throw new Error(response.message || '获取配置失败')
+        throw new Error(response.message || t('feedback.configFetchFailed'))
       }
     } catch (error) {
       // 如果网络请求失败，尝试使用本地存储的配置
@@ -138,7 +140,7 @@ export function useSystemConfig() {
         return config.value
       }
 
-      alertStore.showAlert(getErrorMessage(error, '获取配置失败'), 'error')
+      alertStore.showAlert(getErrorMessage(error, t('feedback.configFetchFailed')), 'error')
       return null
     } finally {
       isRefreshing.value = false
@@ -157,13 +159,13 @@ export function useSystemConfig() {
         syncConfigForm(config.value)
         markConfigSaved()
         saveConfigToStorage(config.value)
-        alertStore.showAlert('配置更新成功！', 'success')
+        alertStore.showAlert(t('feedback.configUpdateSuccess'), 'success')
         return true
       } else {
-        throw new Error(response.message || '更新配置失败')
+        throw new Error(response.message || t('feedback.configUpdateFailed'))
       }
     } catch (error) {
-      alertStore.showAlert(getErrorMessage(error, '更新配置失败'), 'error')
+      alertStore.showAlert(getErrorMessage(error, t('feedback.configUpdateFailed')), 'error')
       return false
     } finally {
       isSaving.value = false

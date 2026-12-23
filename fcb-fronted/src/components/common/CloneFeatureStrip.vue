@@ -1,18 +1,39 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ClockIcon, ShieldCheckIcon, UserRoundIcon } from 'lucide-vue-next'
 import { useInjectedThemeSkin } from '@/composables'
 
+const { t } = useI18n()
 const themeSkin = useInjectedThemeSkin()
-const features = [
-  { title: '口令取件', text: '取件码直达，无需登录', icon: ShieldCheckIcon, color: '#ffd9e5' },
-  { title: '限时', text: '到期自动清理文件', icon: ClockIcon, color: '#d8f3dc' },
-  { title: '免注册', text: '打开即可上传与取件', icon: UserRoundIcon, color: '#ffe8a3' }
-]
+const features = computed(() => [
+  {
+    key: 'code',
+    title: t('clone.features.codeTitle'),
+    text: t('clone.features.codeText'),
+    icon: ShieldCheckIcon,
+    color: '#ffd9e5'
+  },
+  {
+    key: 'limit',
+    title: t('clone.features.expireTitle'),
+    text: t('clone.features.expireText'),
+    icon: ClockIcon,
+    color: '#d8f3dc'
+  },
+  {
+    key: 'guest',
+    title: t('clone.features.noSignupTitle'),
+    text: t('clone.features.noSignupText'),
+    icon: UserRoundIcon,
+    color: '#ffe8a3'
+  }
+])
 </script>
 
 <template>
-  <section v-if="themeSkin === 'clone'" class="clone-feature-strip" aria-label="服务特点">
-    <article v-for="feature in features" :key="feature.title" :style="{ background: feature.color }">
+  <section v-if="themeSkin === 'clone'" class="clone-feature-strip" :aria-label="t('clone.features.ariaLabel')">
+    <article v-for="feature in features" :key="feature.key" :style="{ background: feature.color }">
       <component :is="feature.icon" :stroke-width="2.2" />
       <h2>{{ feature.title }}</h2>
       <p>{{ feature.text }}</p>

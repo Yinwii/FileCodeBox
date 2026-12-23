@@ -11,6 +11,7 @@ export default {
     back: 'Back',
     next: 'Next',
     previous: 'Previous',
+    paginationShowing: 'Showing {from} to {to} of {total}',
     loading: 'Loading...',
     noData: 'No Data',
     success: 'Success',
@@ -760,6 +761,19 @@ export default {
       keywords: 'SEO Keywords',
       themeSelection: 'Theme',
       backgroundImage: 'Background Image',
+      appearance: {
+        title: 'Default Appearance',
+        defaultSkin: 'Default Skin',
+        skinDefault: 'Default theme (clean & modern)',
+        skinClone: 'FileBox (cream outline)',
+        defaultMode: 'Default Color Mode',
+        modeSystem: 'Follow system',
+        modeLight: 'Light',
+        modeDark: 'Dark',
+        forceOverride: 'Force override guest local choice',
+        forceOverrideHelp:
+          'When off, the defaults above apply only when a guest first visits or clears browser storage, and guests can still switch themselves. When on, every guest is reset to the defaults above on page load, with no manual switching needed.'
+      },
       backgroundImagePlaceholder: 'https://example.com/background.jpg',
       backgroundImageHelp: 'Shown behind the send and retrieve pages. Use a full http(s) image URL, or leave empty for the default background.',
       notificationSettings: 'Notifications',
@@ -1069,5 +1083,238 @@ export default {
     autoCopyLink: 'Auto copy retrieve code link',
     delayedLoading: 'Use onMounted hook to delay load non-critical resources or initialization',
     nonCriticalInit: 'Place non-immediately needed initialization code here'
+  },
+
+  // Theme switcher
+  theme: {
+    skinDefault: 'Default',
+    skinClone: 'FileBox',
+    cloneBadge: 'B',
+    triggerAria: 'Switch theme, current: {skin}',
+    settingsAria: 'Theme settings',
+    skinGroup: 'Appearance Skin',
+    modeGroup: 'Color Mode',
+    toggleAria: 'Switch theme',
+    modes: {
+      light: 'Light',
+      dark: 'Dark',
+      system: 'System'
+    },
+    skins: {
+      defaultLabel: 'Default theme',
+      defaultHint: 'Clean & modern',
+      cloneLabel: 'FileBox',
+      cloneHint: 'Cream outline'
+    },
+    labels: {
+      light: 'Light mode',
+      dark: 'Dark mode',
+      system: 'Follow system'
+    }
+  },
+
+  // Login page
+  login: {
+    title: 'Sign in',
+    username: 'Username',
+    password: 'Password',
+    passwordPlaceholder: 'Password',
+    submitting: 'Signing in...',
+    submit: 'Sign in'
+  },
+
+  // Record details
+  recordDetail: {
+    secureEncryption: 'Secure encryption',
+    code: 'Pickup code',
+    wgetDownload: 'wget download',
+    copyWgetHint: 'Click to copy wget command',
+    scanQr: 'Scan QR code for quick pickup',
+    copyLink: 'Copy pickup link'
+  },
+
+  // Shared feedback messages
+  feedback: {
+    copySuccess: 'Copied',
+    copyFailedManual: 'Copy failed, please copy manually',
+    retrieveLinkCopied: 'Pickup link copied to clipboard',
+    retrieveLinkCopyFailed: 'Copy failed, please copy the pickup link manually',
+    retrieveCodeCopied: 'Pickup code copied to clipboard',
+    retrieveCodeCopyFailed: 'Copy failed, please copy the pickup code manually',
+    wgetCopied: 'Command copied to clipboard',
+    wgetCopyFailed: 'Copy failed, please copy the command manually',
+    encryptedLinkCopied: 'Encrypted pickup link copied to clipboard',
+    fileTooLarge: 'File size cannot exceed {size}MB',
+    uploadSessionMissing: 'Upload session does not exist or has expired',
+    serverErrorRetry: 'Server error, please try again later',
+    uploadFailedRetry: 'Upload failed, please try again',
+    initUploadFailed: 'Failed to initialize upload',
+    uploadSuccess: 'File uploaded successfully!',
+    s3UploadFailed: 'S3 upload failed',
+    confirmUploadFailed: 'Failed to confirm upload',
+    proxyUploadFailed: 'Proxy upload failed',
+    uploadCanceled: 'Upload canceled',
+    uploadSessionExpired: 'Upload session has expired',
+    packagingFiles: 'Packaging files...',
+    configFetchFailed: 'Failed to load configuration',
+    configUpdateSuccess: 'Configuration updated successfully!',
+    configUpdateFailed: 'Failed to update configuration',
+    loginInvalidPassword: 'Invalid password',
+    loginPasswordTooShort: 'Password must be at least 6 characters',
+    loginNoToken: 'Login failed: no valid token received',
+    loginFailed: 'Login failed',
+    durationDaysHours: '{days}d {hours}h'
+  },
+
+  // FileBox clone view
+  clone: {
+    brandPrefix: 'File',
+    brandSuffix: 'Box',
+    homeLabel: 'FileBox home',
+    hero: {
+      stickerEncrypt: 'Browser-side encryption',
+      stickerNoSignup: 'No sign-up',
+      titleA: 'Send files',
+      titleB: 'without adding friends',
+      titlePick: 'Pick up files',
+      subtitle: 'Upload → get a pickup code → the recipient picks up with the code',
+      subtitlePick: 'Enter a pickup code → view or download files',
+      badgePickup: 'Code pickup',
+      badgeNoSignup: 'No sign-up',
+      badgeExpire: 'Auto-expire'
+    },
+    tabs: {
+      ariaLabel: 'Send and pick up',
+      send: 'Send',
+      pick: 'Pick up'
+    },
+    sendPanel: {
+      ariaLabel: 'Send',
+      typeAriaLabel: 'Send type',
+      typeFile: 'File',
+      typeText: 'Text',
+      dropHint: 'Click or drop files here',
+      remove: 'Remove & reselect',
+      textPlaceholder:
+        'Paste the text to send here. With strong encryption enabled, the text is encrypted in your browser before upload.',
+      expiration: 'Expires in',
+      burnFixed: 'Burn after reading · 1 time',
+      encryptLabel: 'Strong encryption',
+      encryptTitle:
+        'The key is stored only in the pickup link. The server only stores ciphertext, so the full link is required to pick up.',
+      encryptDesc: 'Key stays in the link; only ciphertext is stored',
+      burnLabel: 'Burn after reading',
+      burnTitle: 'Destroyed immediately after the recipient picks it up once',
+      burnUnavailable: 'Count-based expiration is not enabled on this site',
+      burnDesc: 'Destroyed after one pickup, no copy kept',
+      submit: 'Encrypt & generate code',
+      sendAnother: 'Send another',
+      uploading: 'Uploading… {progress}%',
+      hintBoth:
+        'Strong encryption + burn after reading enabled: the key is kept only in the pickup link and the server stores only ciphertext; the item is destroyed after one pickup.',
+      hintEncrypt:
+        'Strong encryption enabled: the key is kept only in the pickup link and the server stores only ciphertext; the recipient must open the full link.',
+      hintBurn:
+        'Burn after reading enabled: the item is destroyed after one pickup and can only be picked up once.',
+      forever: 'Never expires',
+      multiFiles: '{count} files · {name}',
+      multiFilesMeta: '{count} files · {size}',
+      units: {
+        minute: 'minute',
+        minutes: 'minutes',
+        hour: 'hour',
+        hours: 'hours',
+        day: 'day',
+        days: 'days',
+        time: 'time',
+        times: 'times'
+      }
+    },
+    result: {
+      successEncrypted: 'Sent! Share the full link with the recipient (strong encryption)',
+      successNormal: 'Sent! Share the pickup code with the recipient',
+      codeCellTitle: 'Click to copy pickup code {code}',
+      codeCellAria: 'Copy pickup code {code}',
+      codeLabel: 'PICKUP CODE · CLICK TO COPY',
+      linkAria: 'Pickup link',
+      copyLink: 'Copy link',
+      expiration: '{expiration}; ',
+      noteEncryptedLink: 'the recipient must open the full link to pick up; the code alone cannot decrypt it.',
+      noteNormalLink:
+        'the recipient can open the link to download directly, or enter the code under "Pick up".',
+      noteEncryptedKey:
+        'Strong encryption enabled: the key is stored only in the full link and the server cannot decrypt it.',
+      noteBurn: 'Burn after reading: the item is destroyed after pickup and can only be picked up once.',
+      noteCode: 'The pickup code is the key — do not post it publicly.',
+      scanQr: 'Scan QR code for quick pickup',
+      copyCode: 'Copy pickup code',
+      copyWget: 'Copy wget command',
+      copyFullLink: 'Copy full pickup link'
+    },
+    pickPanel: {
+      ariaLabel: 'Pick up',
+      title: 'Enter pickup code',
+      desc: 'Enter the 5-character pickup code you received, or open the pickup link to pick up automatically.',
+      otpAria: 'Pickup code digit {index}',
+      submit: 'Check',
+      reset: 'Reset',
+      copyText: 'Copy text',
+      encryptedTextLocked:
+        'This text is strongly encrypted. Open the full link from the sender to pick it up; the code alone cannot decrypt it.',
+      encryptedFileTag: 'Strong encryption · decrypted in browser on download',
+      download: 'Download',
+      downloadAll: 'Download all',
+      sendToo: 'Send my own file →',
+      autoNote:
+        'Opening this page through a pickup link picks up automatically: files start downloading and text is shown directly.',
+      tipsTitle: 'Pickup tips',
+      tip1: 'Pickup codes are 5 letters/digits and case-insensitive.',
+      tip2: 'Items marked "Burn after reading" can only be picked up once and are destroyed right after.',
+      tip3: 'Items marked "Strong encryption" must be opened with the full link from the sender.',
+      readyEncrypted:
+        'Ready: this file is strongly encrypted. Click "Download" below to decrypt in your browser and save:',
+      encryptedLocked:
+        'This item is strongly encrypted. Open the full link from the sender to pick it up; the code alone cannot decrypt it.',
+      ready: 'Ready: click "Download" below to save the file:',
+      fileReady: 'File is ready:',
+      burnNoteText:
+        'Burn after reading: destroyed after this pickup; checking again will show that the file has expired.',
+      burnNoteFile: 'Burn after reading: destroyed after one download, so save it in time.',
+      typeText: 'Text',
+      typeEncryptedFile: 'Encrypted file',
+      typeFile: 'File',
+      remainingOneBurn: '1 pickup left (burn after reading)',
+      remainingCount: '{count} pickups left',
+      notSet: 'Not set',
+      infoLine: 'Type: <b>{type}</b> · Size: <b>{size}</b> · Expires: <b>{expire}</b>',
+      codeShort: '{count} more characters needed.',
+      decryptFailed: 'Decryption failed: the key in the link is incorrect or the content is corrupted.',
+      downloadFailed: 'Download failed ({status})',
+      decryptedDownloaded:
+        'Decrypted and download started; the burn-after-reading item has been destroyed and cannot be picked up again.',
+      decryptDownloadFailed: 'Decryption download failed: {reason}',
+      checkKey: 'please check that the key in the link is correct'
+    },
+    features: {
+      ariaLabel: 'Service highlights',
+      codeTitle: 'Code pickup',
+      codeText: 'Pick up directly with a code, no login needed',
+      encryptTitle: 'Encrypted',
+      encryptText: 'Browser-side encryption',
+      expireTitle: 'Time-limited',
+      expireText: 'Auto-expire & cleanup',
+      noSignupTitle: 'No sign-up',
+      noSignupText: 'Use without logging in'
+    },
+    footer: {
+      brand: 'FileBox · Server stores ciphertext only',
+      records: 'View my send records',
+      slogan: 'Secure · Fast · Free'
+    },
+    copy: {
+      linkCopied: 'Pickup link copied to clipboard',
+      encryptedLinkCopied: 'Encrypted pickup link copied to clipboard',
+      linkFailed: 'Copy failed, please copy the pickup link manually'
+    }
   }
 }

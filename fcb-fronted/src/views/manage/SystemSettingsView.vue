@@ -223,7 +223,7 @@ onMounted(() => {
           <!-- 默认外观（全站主题） -->
           <div class="space-y-3">
             <h4 class="text-sm font-semibold" :class="[isDarkMode ? 'text-zinc-200' : 'text-zinc-800']">
-              默认外观
+              {{ t('manage.settings.appearance.title') }}
             </h4>
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div class="space-y-2">
@@ -231,7 +231,7 @@ onMounted(() => {
                   class="block text-sm font-medium"
                   :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
                 >
-                  默认皮肤
+                  {{ t('manage.settings.appearance.defaultSkin') }}
                 </label>
                 <select
                   v-model="config.default_theme_skin"
@@ -242,8 +242,8 @@ onMounted(() => {
                       : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
                   ]"
                 >
-                  <option value="default">默认主题（简洁现代）</option>
-                  <option value="clone">文件快递柜（奶油描边）</option>
+                  <option value="default">{{ t('manage.settings.appearance.skinDefault') }}</option>
+                  <option value="clone">{{ t('manage.settings.appearance.skinClone') }}</option>
                 </select>
               </div>
               <div class="space-y-2">
@@ -251,7 +251,7 @@ onMounted(() => {
                   class="block text-sm font-medium"
                   :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
                 >
-                  默认明暗模式
+                  {{ t('manage.settings.appearance.defaultMode') }}
                 </label>
                 <select
                   v-model="config.default_theme_mode"
@@ -262,22 +262,21 @@ onMounted(() => {
                       : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
                   ]"
                 >
-                  <option value="system">跟随系统</option>
-                  <option value="light">浅色</option>
-                  <option value="dark">深色</option>
+                  <option value="system">{{ t('manage.settings.appearance.modeSystem') }}</option>
+                  <option value="light">{{ t('manage.settings.appearance.modeLight') }}</option>
+                  <option value="dark">{{ t('manage.settings.appearance.modeDark') }}</option>
                 </select>
               </div>
             </div>
             <SettingSwitch
-              label="强制覆盖访客本地选择"
+              :label="t('manage.settings.appearance.forceOverride')"
               :model-value="config.force_default_theme"
               :enabled-text="t('common.enabled')"
               :disabled-text="t('common.disabled')"
               @toggle="toggleConfigFlag('force_default_theme')"
             />
             <p class="text-xs" :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']">
-              关闭时仅在访客首次打开或清空浏览器缓存时使用以上默认主题，访客仍可自行切换；
-              开启后所有访客打开页面都会被重置为以上默认主题，无需手动切换。
+              {{ t('manage.settings.appearance.forceOverrideHelp') }}
             </p>
           </div>
 
