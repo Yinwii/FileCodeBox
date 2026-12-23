@@ -22,7 +22,8 @@ const {
   routeTransitionMode,
   routeTransitionName,
   routeViewKey,
-  showGlobalControls
+  showGlobalControls,
+  route
 } = useAppShell()
 
 const configStore = useConfigStore()
@@ -31,6 +32,14 @@ const adminStore = useAdminStore()
 const { t } = useI18n()
 const { verifySession } = useAdminSession()
 const showAdminAddress = computed(() => config.value.show_admin_addr === 1)
+const isCloneTransferPage = computed(
+  () =>
+    themeSkin.value === 'clone' &&
+    (route.path === ROUTES.HOME || route.path === ROUTES.SEND)
+)
+const showFloatingControls = computed(
+  () => showGlobalControls.value && !isCloneTransferPage.value
+)
 const adminEntryLabel = computed(() =>
   t(adminStore.isAuthenticated ? 'admin.session.loggedIn' : 'admin.session.loggedOut')
 )
@@ -41,13 +50,16 @@ onMounted(() => {
 </script>
 
 <template>
-  <div :class="['app-container', isDarkMode ? 'dark' : 'light', themeSkin === 'clone' ? 'skin-clone' : 'skin-default']">
-    <RouterLink v-if="themeSkin === 'clone'" to="/" class="clone-corner-brand" aria-label="文件快递柜首页">
-      <span>柜</span>
-      <b>文件快递柜</b>
-    </RouterLink>
+  <div
+    :class="[
+      'app-container',
+      isDarkMode ? 'dark' : 'light',
+      themeSkin === 'clone' ? 'skin-clone' : 'skin-default',
+      isCloneTransferPage ? 'skin-clone-reference' : ''
+    ]"
+  >
     <div
-      v-if="showGlobalControls"
+      v-if="showFloatingControls"
       class="fixed top-4 right-4 z-50 flex items-center gap-2 sm:top-6 sm:right-6 sm:gap-3"
     >
       <RouterLink
@@ -120,26 +132,12 @@ onMounted(() => {
 
 .transfer-fade-enter-active,
 .transfer-fade-leave-active {
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  transition: opacity 0.16s ease;
 }
 
-.transfer-fade-enter-from {
-  opacity: 0;
-  transform: translateY(8px);
-}
-
-.transfer-fade-leave-active {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  pointer-events: none;
-}
-
+.transfer-fade-enter-from,
 .transfer-fade-leave-to {
   opacity: 0;
-  transform: translateY(-6px);
 }
 
 .loading-overlay {

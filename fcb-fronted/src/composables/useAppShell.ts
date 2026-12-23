@@ -25,12 +25,18 @@ export function useAppShell() {
   const adminStore = useAdminStore()
   const showGlobalControls = computed(() => route.meta.showGlobalControls !== false)
   const routeTransitionName = computed(() => String(route.meta.routeTransition || 'fade'))
-  const routeTransitionMode = computed(() => (route.meta.routeTransition ? undefined : 'out-in'))
-  const routeViewKey = computed(() =>
-    route.path === ROUTES.ADMIN || route.path.startsWith(`${ROUTES.ADMIN}/`)
-      ? ROUTES.ADMIN
-      : route.fullPath
-  )
+  // 统一的 out-in 过渡：避免寄件/取件切换时两屏同时存在引起抖动与闪屏
+  const routeTransitionMode = computed(() => 'out-in' as const)
+  // 寄件/取件共用同一个外壳 key，避免切换时整页重挂载造成抖动与闪屏
+  const routeViewKey = computed(() => {
+    if (route.path === ROUTES.ADMIN || route.path.startsWith(`${ROUTES.ADMIN}/`)) {
+      return ROUTES.ADMIN
+    }
+    if (route.path === ROUTES.HOME || route.path === ROUTES.SEND) {
+      return 'public-transfer'
+    }
+    return route.fullPath
+  })
 
   let cleanupThemeListener: (() => void) | null = null
   let setupRedirecting = false

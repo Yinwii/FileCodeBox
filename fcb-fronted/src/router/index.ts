@@ -5,8 +5,7 @@ import { hasValidStoredAdminSession } from '@/utils/auth-storage'
 
 const publicPageMeta = {
   showGlobalControls: true,
-  showRouteLoading: false,
-  routeTransition: 'transfer-fade'
+  showRouteLoading: false
 }
 
 const adminPageMeta = {
@@ -19,7 +18,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: ROUTE_NAMES.RETRIEVE,
-    component: () => import('@/views/RetrievewFileView.vue'),
+    component: () => import('@/views/TransferView.vue'),
     meta: {
       ...publicPageMeta,
       title: 'retrieve'
@@ -28,7 +27,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: ROUTES.SEND,
     name: ROUTE_NAMES.SEND,
-    component: () => import('@/views/SendFileView.vue'),
+    component: () => import('@/views/TransferView.vue'),
     meta: {
       ...publicPageMeta,
       title: 'send'

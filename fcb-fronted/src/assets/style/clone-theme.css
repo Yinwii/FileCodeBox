@@ -1,4 +1,6 @@
-/* 文件快递柜主题：保留 FileCodeBox 全部功能，只替换视觉皮肤。 */
+/* 文件快递柜主题：保留 FileCodeBox 全部功能，只替换视觉皮肤。
+ * 参考站完整复刻视图 CloneTransferView.vue 自带精确样式，
+ * 下面的全局覆盖仅作用于后台与默认前台视图，避免互相干扰。 */
 html.theme-clone {
   --color-page: 255 251 240;
   --color-surface: 255 253 247;
@@ -75,82 +77,40 @@ html.theme-clone .skin-clone .min-h-screen {
   background-color: transparent !important;
 }
 
-/* 左上角品牌 */
-html.theme-clone .clone-corner-brand {
-  position: fixed;
-  top: 1.15rem;
-  left: 1.25rem;
-  z-index: 45;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: #181818;
-}
-
-html.theme-clone .clone-corner-brand span {
-  display: grid;
-  width: 2.1rem;
-  height: 2.1rem;
-  place-items: center;
-  border: 2px solid #181818;
-  border-radius: 0.65rem;
-  background: #ffd966;
-  box-shadow: 3px 3px 0 #181818;
-  font-size: 0.9rem;
-  font-weight: 950;
-  transform: rotate(-3deg);
-}
-
-html.theme-clone .clone-corner-brand b {
-  font-size: 0.95rem;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-}
-
-/* 主面板与通用卡片 */
-html.theme-clone .theme-panel,
-html.theme-clone .theme-surface,
-html.theme-clone .theme-surface-strong,
-html.theme-clone [class*='rounded-[2rem]'],
-html.theme-clone [class*='rounded-[2.5rem]'] {
+/* 以下为默认前台视图（非完整复刻页）与后台的描边卡片风格 */
+html.theme-clone .skin-clone:not(.skin-clone-reference) .theme-panel,
+html.theme-clone .skin-clone:not(.skin-clone-reference) .theme-surface,
+html.theme-clone .skin-clone:not(.skin-clone-reference) .theme-surface-strong,
+html.theme-clone .skin-clone:not(.skin-clone-reference) [class*='rounded-[2rem]'],
+html.theme-clone .skin-clone:not(.skin-clone-reference) [class*='rounded-[2.5rem]'] {
   border: 2.5px solid rgb(var(--color-border)) !important;
   background: var(--surface-glass-strong) !important;
   box-shadow: var(--shadow-panel) !important;
   backdrop-filter: none !important;
 }
 
-html.theme-clone .skin-clone .max-w-md {
+html.theme-clone .skin-clone:not(.skin-clone-reference) .max-w-md {
   max-width: 36rem;
 }
 
-/* 标题与说明 */
-html.theme-clone .skin-clone :is(h1, h2, h3, h4) {
+html.theme-clone .skin-clone:not(.skin-clone-reference) :is(h1, h2, h3, h4) {
   color: rgb(var(--color-text-strong));
   letter-spacing: -0.035em;
 }
 
-html.theme-clone .skin-clone p,
-html.theme-clone .skin-clone small,
-html.theme-clone .skin-clone label,
-html.theme-clone .skin-clone legend {
-  color: rgb(var(--color-text-muted));
-}
-
-/* 输入框、文本域与下拉 */
-html.theme-clone .skin-clone :is(input, textarea, select) {
+html.theme-clone .skin-clone:not(.skin-clone-reference) :is(input, textarea, select) {
   border: 2px solid rgb(var(--color-border)) !important;
   background-color: rgb(var(--color-surface-input)) !important;
   color: rgb(var(--color-text-strong)) !important;
   box-shadow: 3px 3px 0 rgb(var(--shadow-color) / 0.9) !important;
 }
 
-html.theme-clone .skin-clone :is(input, textarea, select):focus {
+html.theme-clone .skin-clone:not(.skin-clone-reference) :is(input, textarea, select):focus {
   outline: 3px solid rgb(var(--color-accent) / 0.55);
   outline-offset: 2px;
 }
 
-/* 取件码格子 */
-html.theme-clone .skin-clone input[autocomplete='one-time-code'] {
+html.theme-clone .skin-clone:not(.skin-clone-reference) input[autocomplete='one-time-code'] {
   border: 2.5px solid #181818 !important;
   border-radius: 0.9rem !important;
   background: #ffe89a !important;
@@ -159,8 +119,7 @@ html.theme-clone .skin-clone input[autocomplete='one-time-code'] {
   font-weight: 950 !important;
 }
 
-/* 上传拖拽区 */
-html.theme-clone .skin-clone [role='button'][class*='border-dashed'] {
+html.theme-clone .skin-clone:not(.skin-clone-reference) [role='button'][class*='border-dashed'] {
   border: 2.5px dashed #181818 !important;
   border-radius: 1.25rem !important;
   background: #fff7db !important;
@@ -168,30 +127,23 @@ html.theme-clone .skin-clone [role='button'][class*='border-dashed'] {
   color: #181818 !important;
 }
 
-html.theme-clone .skin-clone [role='button'][class*='border-dashed']:hover {
-  background: #ffefbe !important;
-  transform: translateY(-2px);
-}
-
-/* 分段选择器 */
-html.theme-clone .skin-clone .grid.grid-cols-2.rounded-2xl {
+html.theme-clone .skin-clone:not(.skin-clone-reference) .grid.grid-cols-2.rounded-2xl {
   border: 2.5px solid #181818 !important;
   background: #fff3cf !important;
   box-shadow: 3px 3px 0 #181818 !important;
 }
 
-html.theme-clone .skin-clone .grid.grid-cols-2.rounded-2xl button[class*='bg-white'] {
+html.theme-clone .skin-clone:not(.skin-clone-reference) .grid.grid-cols-2.rounded-2xl button[class*='bg-white'] {
   border: 2px solid #181818;
   background: #ff9fbd !important;
   color: #181818 !important;
   box-shadow: 2px 2px 0 #181818;
 }
 
-/* 主按钮 */
-html.theme-clone .skin-clone .theme-brand,
-html.theme-clone .skin-clone button[class*='bg-zinc-800'],
-html.theme-clone .skin-clone button[class*='bg-zinc-200'],
-html.theme-clone .skin-clone button[type='submit']:not([disabled]) {
+html.theme-clone .skin-clone:not(.skin-clone-reference) .theme-brand,
+html.theme-clone .skin-clone:not(.skin-clone-reference) button[class*='bg-zinc-800'],
+html.theme-clone .skin-clone:not(.skin-clone-reference) button[class*='bg-zinc-200'],
+html.theme-clone .skin-clone:not(.skin-clone-reference) button[type='submit']:not([disabled]) {
   border: 2.5px solid #181818 !important;
   background: #ff8fb1 !important;
   box-shadow: 4px 4px 0 #181818 !important;
@@ -199,24 +151,23 @@ html.theme-clone .skin-clone button[type='submit']:not([disabled]) {
   font-weight: 850 !important;
 }
 
-html.theme-clone .skin-clone button[type='submit']:not([disabled]):hover {
+html.theme-clone .skin-clone:not(.skin-clone-reference) button[type='submit']:not([disabled]):hover {
   transform: translate(-1px, -1px);
   box-shadow: 5px 5px 0 #181818 !important;
 }
 
-html.theme-clone .skin-clone button[type='submit']:not([disabled]):active {
+html.theme-clone .skin-clone:not(.skin-clone-reference) button[type='submit']:not([disabled]):active {
   transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 #181818 !important;
 }
 
-html.theme-clone .skin-clone button[disabled] {
+html.theme-clone .skin-clone:not(.skin-clone-reference) button[disabled] {
   opacity: 0.5;
   box-shadow: none !important;
 }
 
-/* 键盘与工具按钮 */
-html.theme-clone .skin-clone .theme-control,
-html.theme-clone .skin-clone fieldset button {
+html.theme-clone .skin-clone:not(.skin-clone-reference) .theme-control,
+html.theme-clone .skin-clone:not(.skin-clone-reference) fieldset button {
   border: 2px solid #181818 !important;
   background: #fff4b8 !important;
   box-shadow: 2px 2px 0 #181818 !important;
@@ -224,12 +175,11 @@ html.theme-clone .skin-clone fieldset button {
   font-weight: 800;
 }
 
-html.theme-clone .skin-clone .theme-icon-button {
+html.theme-clone .skin-clone:not(.skin-clone-reference) .theme-icon-button {
   color: #181818 !important;
 }
 
-/* 底部链接栏 */
-html.theme-clone .skin-clone [class*='border-t'] {
+html.theme-clone .skin-clone:not(.skin-clone-reference) [class*='border-t'] {
   border-color: #181818 !important;
   background: #fff3cf !important;
 }
@@ -246,41 +196,41 @@ html.theme-clone .theme-divider {
   border-color: rgb(var(--color-border) / 0.22) !important;
 }
 
-html.theme-clone .skin-clone table {
+html.theme-clone .skin-clone:not(.skin-clone-reference) table {
   border: 2px solid rgb(var(--color-border));
 }
 
-html.theme-clone .skin-clone th {
+html.theme-clone .skin-clone:not(.skin-clone-reference) th {
   background: #ffe8a3 !important;
   color: #181818 !important;
 }
 
-html.theme-clone.dark .skin-clone th {
+html.theme-clone.dark .skin-clone:not(.skin-clone-reference) th {
   background: #6b5528 !important;
   color: #fff8e7 !important;
 }
 
-html.theme-clone .skin-clone tr:hover td {
+html.theme-clone .skin-clone:not(.skin-clone-reference) tr:hover td {
   background: rgb(var(--color-accent) / 0.1) !important;
 }
 
-/* 主题菜单 */
-html.theme-clone [data-theme-control] .theme-switcher-trigger {
+/* 主题菜单：完整复刻页由自身 scoped 样式控制，其余页面沿用此描边风格 */
+html.theme-clone .app-container:not(.skin-clone-reference) [data-theme-control] .theme-switcher-trigger {
   border: 2px solid #181818 !important;
   background: #fff3cf !important;
   box-shadow: 3px 3px 0 #181818 !important;
   color: #181818 !important;
 }
 
-html.theme-clone [data-theme-control] .theme-switcher-menu {
+html.theme-clone .app-container:not(.skin-clone-reference) [data-theme-control] .theme-switcher-menu {
   border: 2.5px solid #181818 !important;
   background: #fffdf7 !important;
   box-shadow: 5px 5px 0 #181818 !important;
   color: #181818 !important;
 }
 
-html.theme-clone.dark [data-theme-control] .theme-switcher-trigger,
-html.theme-clone.dark [data-theme-control] .theme-switcher-menu {
+html.theme-clone.dark .app-container:not(.skin-clone-reference) [data-theme-control] .theme-switcher-trigger,
+html.theme-clone.dark .app-container:not(.skin-clone-reference) [data-theme-control] .theme-switcher-menu {
   border-color: #fff8e7 !important;
   background: #2a251f !important;
   box-shadow: 4px 4px 0 #000 !important;
@@ -288,34 +238,25 @@ html.theme-clone.dark [data-theme-control] .theme-switcher-menu {
 }
 
 /* 可访问性与动效 */
-html.theme-clone .skin-clone :focus-visible {
+html.theme-clone .skin-clone:not(.skin-clone-reference) :focus-visible {
   outline: 3px solid #ff8fb1;
   outline-offset: 3px;
 }
 
 @media (max-width: 640px) {
-  html.theme-clone .clone-corner-brand {
-    top: 0.8rem;
-    left: 0.85rem;
-  }
-
-  html.theme-clone .clone-corner-brand b {
-    display: none;
-  }
-
-  html.theme-clone .skin-clone .max-w-md {
+  html.theme-clone .skin-clone:not(.skin-clone-reference) .max-w-md {
     max-width: 100%;
   }
 
-  html.theme-clone .theme-panel,
-  html.theme-clone [class*='rounded-[2rem]'],
-  html.theme-clone [class*='rounded-[2.5rem]'] {
+  html.theme-clone .skin-clone:not(.skin-clone-reference) .theme-panel,
+  html.theme-clone .skin-clone:not(.skin-clone-reference) [class*='rounded-[2rem]'],
+  html.theme-clone .skin-clone:not(.skin-clone-reference) [class*='rounded-[2.5rem]'] {
     box-shadow: 4px 4px 0 #181818 !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.theme-clone .skin-clone *,
+  html.theme-clone .skin-clone:not(.skin-clone-reference) *,
   html.theme-clone [data-theme-control] * {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
