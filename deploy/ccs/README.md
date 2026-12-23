@@ -24,6 +24,8 @@ python3 deploy/ccs/install-caddy-route.py
 
 首次访问 `http://192.3.179.10/filebox/` 完成初始化。
 
+> `/filebox` 专用 Caddy 路由通过 `request_body max_size = 1 TiB` 覆盖 Plane 全局 5MB 请求体限制，代理层不设置实际上传上限（与 BW25 直连部署一致）；上传与数据恢复大小由 FileCodeBox 站点配置及磁盘空间决定。
+
 ## 验证
 
 ```bash

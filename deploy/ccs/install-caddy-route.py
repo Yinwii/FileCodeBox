@@ -15,6 +15,10 @@ import sys
 DEFAULT_CONFIG = Path("/var/lib/docker/volumes/plane-app_proxy_config/_data/caddy/autosave.json")
 CADDY_CONTAINER = "plane-app-proxy-1"
 CADDY_CONFIG = "/config/caddy/autosave.json"
+# 与 BW25 直连部署保持一致：代理层不限制 FileCodeBox 的请求体大小
+# （1 TiB 仅用于绕过 Plane 全局 5MB 的 request_body 限制），
+# 实际上传/恢复大小仍由 FileCodeBox 站点配置与磁盘空间决定。
+FILEBOX_MAX_BODY_BYTES = 1 << 40
 
 
 def route_paths(route: dict) -> set[str]:
@@ -57,9 +61,10 @@ def main() -> int:
         ],
     }
 
-    # Plane 的全局请求体限制是 5MB。FileCodeBox 默认允许 10MB，
-    # 因此把专用路由放在最前面，并设置 128MB 的代理上限；后端仍按站点配置执行最终限制。
-    filebox_route["handle"].insert(0, {"handler": "request_body", "max_size": 134217728})
+    # Plane 的全局请求体限制是 5MB，而 BW25 上的 FileCodeBox 为直连部署、
+    # 没有代理层上传大小限制。因此把专用路由放在最前面并用超大上限覆盖全局
+    # 限制，保证 CCS 与 BW25 行为一致；后端仍按站点配置执行最终限制。
+    filebox_route["handle"].insert(0, {"handler": "request_body", "max_size": FILEBOX_MAX_BODY_BYTES})
     routes.insert(0, filebox_route)
 
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
