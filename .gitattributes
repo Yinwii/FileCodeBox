@@ -1,3 +1,8 @@
 *.js linguist-language=python
 *.css linguist-language=python
 *.html linguist-language=python
+
+# 部署脚本换行符：sh 必须 LF，bat 必须 CRLF
+deploy.sh text eol=lf
+scripts/*.sh text eol=lf
+deploy.bat text eol=crlf
