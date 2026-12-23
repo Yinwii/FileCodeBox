@@ -24,6 +24,441 @@ EXPIRE_STYLE_OPTIONS = [
     ("count", "按取件次数"),
 ]
 
+# 初始化页为服务端渲染的独立 HTML，不加载 Vue 前端，这里内联一套与
+# fcb-fronted 的 ModernSelect 一致的弹层下拉增强（原生 select 仍作为唯一数据源）。
+SETUP_SELECT_CSS = """
+    .ms-root {
+      position: relative;
+      min-width: 0;
+    }
+    .ms-root > select {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ms-trigger {
+      display: flex;
+      width: 100%;
+      height: 34px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 0;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .84);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+    }
+    .ms-trigger:hover {
+      border-color: var(--line-strong);
+      background: #fff;
+    }
+    .ms-trigger:focus-visible,
+    .ms-trigger[aria-expanded="true"] {
+      border-color: #a1a1aa;
+      background: #fff;
+      box-shadow: 0 10px 22px -12px rgba(24, 24, 27, .2), 0 0 0 3px rgba(24, 24, 27, .06);
+    }
+    .ms-trigger:disabled {
+      cursor: not-allowed;
+      opacity: .6;
+    }
+    .ms-value {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ms-chevron {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      opacity: .55;
+      transition: transform .2s ease;
+    }
+    .ms-trigger[aria-expanded="true"] .ms-chevron {
+      transform: rotate(180deg);
+    }
+    .ms-menu {
+      position: fixed;
+      z-index: 9999;
+      padding: 6px;
+      overflow-y: auto;
+      border: 1px solid rgba(228, 228, 231, .9);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .96);
+      color: var(--text);
+      box-shadow: 0 20px 45px -16px rgba(24, 24, 27, .28), 0 4px 12px -4px rgba(24, 24, 27, .08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      outline: none;
+    }
+    .ms-menu.is-open {
+      animation: ms-pop .14s ease;
+    }
+    @keyframes ms-pop {
+      from { opacity: 0; transform: translateY(-4px) scale(.985); }
+      to { opacity: 1; transform: none; }
+    }
+    .ms-option {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #3f3f46;
+      font: inherit;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color .1s ease, color .1s ease;
+    }
+    .ms-option.is-active {
+      background: #f4f4f5;
+      color: #18181b;
+    }
+    .ms-option.is-selected {
+      background: #f4f4f5;
+      color: #09090b;
+      font-weight: 600;
+    }
+    .ms-option:disabled {
+      cursor: not-allowed;
+      opacity: .4;
+    }
+    .ms-option-label {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ms-check {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      opacity: 0;
+    }
+    .ms-option.is-selected .ms-check {
+      opacity: 1;
+    }
+"""
+
+SETUP_SELECT_JS = """
+  (function () {
+    var selects = Array.prototype.slice.call(document.querySelectorAll('select'));
+    if (!selects.length) return;
+
+    var openItem = null;
+    var uid = 0;
+    var CHEVRON = '<svg class="ms-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    var CHECK = '<svg class="ms-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+    function closeMenu(item, restoreFocus) {
+      if (!item || !item.isOpen) return;
+      item.isOpen = false;
+      item.activeIndex = -1;
+      item.trigger.setAttribute('aria-expanded', 'false');
+      item.menu.removeAttribute('aria-activedescendant');
+      item.menu.hidden = true;
+      item.menu.classList.remove('is-open');
+      if (openItem === item) openItem = null;
+      if (restoreFocus) item.trigger.focus();
+    }
+
+    function positionMenu(item) {
+      var rect = item.trigger.getBoundingClientRect();
+      var gap = 6;
+      var width = Math.min(Math.max(rect.width, 160), window.innerWidth - 16);
+      var left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
+      var estimatedHeight = Math.min(item.options.length * 36 + 12, 300);
+      var spaceBelow = window.innerHeight - rect.bottom - gap - 8;
+      var spaceAbove = rect.top - gap - 8;
+      var openUp = spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
+      var maxHeight = Math.max(120, Math.min(300, openUp ? spaceAbove : spaceBelow));
+      var style = item.menu.style;
+      style.left = left + 'px';
+      style.width = width + 'px';
+      style.maxHeight = maxHeight + 'px';
+      if (openUp) {
+        style.top = 'auto';
+        style.bottom = (window.innerHeight - rect.top + gap) + 'px';
+      } else {
+        style.bottom = 'auto';
+        style.top = (rect.bottom + gap) + 'px';
+      }
+    }
+
+    function updateActive(item) {
+      item.optionEls.forEach(function (el, index) {
+        var active = index === item.activeIndex;
+        el.classList.toggle('is-active', active);
+        if (active) {
+          item.menu.setAttribute('aria-activedescendant', el.id);
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    function setActive(item, start) {
+      var total = item.options.length;
+      if (!total) return;
+      for (var i = 0; i < total; i += 1) {
+        var index = ((start + i) % total + total) % total;
+        if (!item.options[index].disabled) {
+          item.activeIndex = index;
+          updateActive(item);
+          return;
+        }
+      }
+    }
+
+    function moveActive(item, step) {
+      if (!item.options.length) return;
+      var start = item.activeIndex < 0 ? (step >= 0 ? -1 : 0) : item.activeIndex;
+      setActive(item, start + step);
+    }
+
+    function syncSelected(item) {
+      var value = item.select.value;
+      var selectedOption = item.select.options[item.select.selectedIndex];
+      item.valueEl.textContent = selectedOption ? selectedOption.text : '';
+      item.optionEls.forEach(function (el, index) {
+        var selected = item.options[index].value === value;
+        el.classList.toggle('is-selected', selected);
+        el.setAttribute('aria-selected', selected ? 'true' : 'false');
+      });
+    }
+
+    function applySelection(item, index) {
+      var option = item.options[index];
+      if (!option || option.disabled) return;
+      if (item.select.value !== option.value) {
+        item.select.value = option.value;
+        item.select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      syncSelected(item);
+      closeMenu(item, true);
+    }
+
+    function openMenu(item) {
+      if (item.select.disabled || item.isOpen) return;
+      if (openItem) closeMenu(openItem, false);
+      item.isOpen = true;
+      openItem = item;
+      item.trigger.setAttribute('aria-expanded', 'true');
+      item.menu.hidden = false;
+      item.menu.classList.remove('is-open');
+      void item.menu.offsetWidth;
+      item.menu.classList.add('is-open');
+      positionMenu(item);
+      var selectedIndex = -1;
+      for (var i = 0; i < item.options.length; i += 1) {
+        if (item.options[i].value === item.select.value && !item.options[i].disabled) {
+          selectedIndex = i;
+          break;
+        }
+      }
+      setActive(item, selectedIndex >= 0 ? selectedIndex : 0);
+      item.menu.focus();
+    }
+
+    function onTriggerKeydown(item, event) {
+      if (event.key === 'Escape' && item.isOpen) {
+        event.preventDefault();
+        closeMenu(item, true);
+        return;
+      }
+      if (item.select.disabled) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openMenu(item);
+      }
+    }
+
+    function onMenuKeydown(item, event) {
+      switch (event.key) {
+        case 'ArrowDown':
+          event.preventDefault();
+          moveActive(item, 1);
+          break;
+        case 'ArrowUp':
+          event.preventDefault();
+          moveActive(item, -1);
+          break;
+        case 'Home':
+          event.preventDefault();
+          setActive(item, 0);
+          break;
+        case 'End':
+          event.preventDefault();
+          setActive(item, item.options.length - 1);
+          break;
+        case 'Enter':
+        case ' ':
+          event.preventDefault();
+          if (item.activeIndex >= 0) applySelection(item, item.activeIndex);
+          break;
+        case 'Escape':
+          event.preventDefault();
+          closeMenu(item, true);
+          break;
+        case 'Tab':
+          closeMenu(item, false);
+          break;
+        default:
+          break;
+      }
+    }
+
+    function enhance(select) {
+      var root = document.createElement('div');
+      root.className = 'ms-root';
+      select.parentNode.insertBefore(root, select);
+      root.appendChild(select);
+
+      var id = 'ms-menu-' + (++uid);
+      var trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'ms-trigger';
+      trigger.setAttribute('role', 'combobox');
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-controls', id);
+      if (select.disabled) trigger.disabled = true;
+
+      var labelText = select.getAttribute('aria-label') || '';
+      if (select.id) {
+        var label = document.querySelector('label[for="' + select.id + '"]');
+        if (label) labelText = labelText || label.textContent.replace(/\\s+/g, ' ').trim();
+      }
+      if (labelText) trigger.setAttribute('aria-label', labelText);
+
+      var valueEl = document.createElement('span');
+      valueEl.className = 'ms-value';
+      trigger.appendChild(valueEl);
+      trigger.insertAdjacentHTML('beforeend', CHEVRON);
+      root.appendChild(trigger);
+
+      var menu = document.createElement('div');
+      menu.className = 'ms-menu';
+      menu.id = id;
+      menu.hidden = true;
+      menu.setAttribute('role', 'listbox');
+      menu.setAttribute('tabindex', '-1');
+
+      var options = [];
+      var optionEls = [];
+      Array.prototype.forEach.call(select.options, function (option, index) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ms-option';
+        btn.id = id + '-opt-' + index;
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', 'false');
+        if (option.disabled) btn.disabled = true;
+        var text = document.createElement('span');
+        text.className = 'ms-option-label';
+        text.textContent = option.text;
+        btn.appendChild(text);
+        btn.insertAdjacentHTML('beforeend', CHECK);
+        menu.appendChild(btn);
+        options.push({ value: option.value, label: option.text, disabled: option.disabled });
+        optionEls.push(btn);
+      });
+      document.body.appendChild(menu);
+
+      var item = {
+        select: select,
+        root: root,
+        trigger: trigger,
+        valueEl: valueEl,
+        menu: menu,
+        options: options,
+        optionEls: optionEls,
+        isOpen: false,
+        activeIndex: -1
+      };
+
+      optionEls.forEach(function (btn, index) {
+        btn.addEventListener('click', function () { applySelection(item, index); });
+        btn.addEventListener('mouseenter', function () {
+          if (item.options[index].disabled) return;
+          item.activeIndex = index;
+          updateActive(item);
+        });
+      });
+
+      select.setAttribute('tabindex', '-1');
+      select.setAttribute('aria-hidden', 'true');
+
+      if (select.id) {
+        var labelEl = document.querySelector('label[for="' + select.id + '"]');
+        if (labelEl) {
+          labelEl.addEventListener('click', function (event) {
+            event.preventDefault();
+            trigger.focus();
+            if (item.isOpen) closeMenu(item, true);
+            else openMenu(item);
+          });
+        }
+      }
+
+      trigger.addEventListener('click', function () {
+        if (item.isOpen) closeMenu(item, true);
+        else openMenu(item);
+      });
+      trigger.addEventListener('keydown', function (event) {
+        onTriggerKeydown(item, event);
+      });
+      menu.addEventListener('keydown', function (event) {
+        onMenuKeydown(item, event);
+      });
+      select.addEventListener('change', function () {
+        syncSelected(item);
+      });
+
+      syncSelected(item);
+    }
+
+    document.addEventListener('pointerdown', function (event) {
+      if (!openItem) return;
+      var target = event.target;
+      if (openItem.trigger.contains(target) || openItem.menu.contains(target)) return;
+      closeMenu(openItem, false);
+    }, true);
+    window.addEventListener('resize', function () {
+      if (openItem) positionMenu(openItem);
+    });
+    window.addEventListener('scroll', function () {
+      if (openItem) positionMenu(openItem);
+    }, true);
+
+    selects.forEach(enhance);
+  })();
+"""
+
 
 def prefixed_path(path: str) -> str:
     base = str(settings.base_path or "").strip().strip("/")
@@ -459,7 +894,7 @@ def build_setup_page(error: str = "", form: dict | None = None) -> str:
       color: var(--danger);
       font-size: 13px;
     }}
-    button {{
+    button[type="submit"] {{
       width: 100%;
       height: 38px;
       margin-top: 12px;
@@ -473,7 +908,7 @@ def build_setup_page(error: str = "", form: dict | None = None) -> str:
       box-shadow: 0 16px 34px -14px rgba(24, 24, 27, .42);
       transition: background-color .2s ease, box-shadow .2s ease;
     }}
-    button:hover {{
+    button[type="submit"]:hover {{
       background: #27272a;
       box-shadow: 0 16px 34px -14px rgba(24, 24, 27, .56);
     }}
@@ -516,7 +951,7 @@ def build_setup_page(error: str = "", form: dict | None = None) -> str:
       .row {{ grid-template-columns: 1fr; }}
       .badge {{ display: none; }}
     }}
-  </style>
+{SETUP_SELECT_CSS}  </style>
 </head>
 <body>
   <main>
@@ -615,6 +1050,7 @@ def build_setup_page(error: str = "", form: dict | None = None) -> str:
       <button type="submit">完成初始化</button>
     </form>
   </main>
+  <script>{SETUP_SELECT_JS}</script>
 </body>
 </html>"""
 
