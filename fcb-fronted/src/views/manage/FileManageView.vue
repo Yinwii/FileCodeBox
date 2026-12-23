@@ -60,20 +60,11 @@
               <FilterIcon class="mr-1 h-3.5 w-3.5" />
               {{ t('fileManage.statusLabel') }}
             </span>
-            <select
-              :value="params.status"
-              class="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-zinc-500"
-              :class="[fieldClass]"
-              @change="handleStatusFilterChange"
-            >
-              <option
-                v-for="option in statusFilterOptions"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </option>
-            </select>
+            <ModernSelect
+              :model-value="params.status"
+              :options="statusFilterOptions"
+              @update:model-value="handleStatusFilterChange"
+            />
           </label>
 
           <label class="space-y-1">
@@ -81,20 +72,11 @@
               <ActivityIcon class="mr-1 h-3.5 w-3.5" />
               {{ t('fileManage.healthLabel') }}
             </span>
-            <select
-              :value="params.health"
-              class="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-zinc-500"
-              :class="[fieldClass]"
-              @change="handleHealthFilterSelect"
-            >
-              <option
-                v-for="option in healthFilterOptions"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ formatFilterOptionLabel(option) }}
-              </option>
-            </select>
+            <ModernSelect
+              :model-value="params.health"
+              :options="healthFilterSelectOptions"
+              @update:model-value="handleHealthFilterSelect"
+            />
           </label>
 
           <label class="space-y-1">
@@ -102,16 +84,11 @@
               <ArchiveIcon class="mr-1 h-3.5 w-3.5" />
               {{ t('fileManage.typeLabel') }}
             </span>
-            <select
-              :value="params.type"
-              class="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-zinc-500"
-              :class="[fieldClass]"
-              @change="handleTypeFilterChange"
-            >
-              <option v-for="option in typeFilterOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <ModernSelect
+              :model-value="params.type"
+              :options="typeFilterOptions"
+              @update:model-value="handleTypeFilterChange"
+            />
           </label>
 
           <label class="space-y-1">
@@ -119,16 +96,11 @@
               <ClockIcon class="mr-1 h-3.5 w-3.5" />
               {{ t('fileManage.sortBy') }}
             </span>
-            <select
-              v-model="params.sort_by"
-              class="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-zinc-500"
-              :class="[fieldClass]"
-              @change="handleSearch"
-            >
-              <option v-for="option in sortOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <ModernSelect
+              :model-value="params.sort_by"
+              :options="sortOptions"
+              @update:model-value="handleSortByChange"
+            />
           </label>
 
           <label class="space-y-1">
@@ -136,16 +108,11 @@
               <ArrowDownUpIcon class="mr-1 h-3.5 w-3.5" />
               {{ t('fileManage.sortOrder') }}
             </span>
-            <select
-              v-model="params.sort_order"
-              class="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-zinc-500"
-              :class="[fieldClass]"
-              @change="handleSearch"
-            >
-              <option v-for="option in sortOrderOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <ModernSelect
+              :model-value="params.sort_order"
+              :options="sortOrderOptions"
+              @update:model-value="handleSortOrderChange"
+            />
           </label>
 
           <label class="space-y-1">
@@ -153,18 +120,12 @@
               <FilterIcon class="mr-1 h-3.5 w-3.5" />
               {{ t('fileManage.viewPreset') }}
             </span>
-            <select
-              :value="selectedViewPresetId"
-              class="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-zinc-500"
-              :class="[fieldClass]"
+            <ModernSelect
+              :model-value="selectedViewPresetId"
+              :options="viewPresetSelectOptions"
               :disabled="isViewPresetLoading"
-              @change="handleViewPresetChange"
-            >
-              <option value="">{{ t('fileManage.viewPresetCustom') }}</option>
-              <option v-for="preset in viewPresets" :key="preset.id" :value="preset.id">
-                {{ preset.name }}
-              </option>
-            </select>
+              @update:model-value="handleViewPresetChange"
+            />
           </label>
         </div>
 
@@ -1299,6 +1260,7 @@ import {
 import DataTable from '@/components/common/DataTable.vue'
 import DataPagination from '@/components/common/DataPagination.vue'
 import FileEditField from '@/components/common/FileEditField.vue'
+import ModernSelect from '@/components/common/ModernSelect.vue'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import { useAdminFiles, useInjectedDarkMode } from '@/composables'
@@ -1655,6 +1617,18 @@ const sortOrderOptions = computed<{ value: AdminFileSortOrder; label: string }[]
   { value: 'asc', label: t('fileManage.sort.asc') }
 ])
 
+const healthFilterSelectOptions = computed(() =>
+  healthFilterOptions.value.map((option) => ({
+    value: option.value,
+    label: formatFilterOptionLabel(option)
+  }))
+)
+
+const viewPresetSelectOptions = computed(() => [
+  { value: '', label: t('fileManage.viewPresetCustom') },
+  ...viewPresets.value.map((preset) => ({ value: preset.id, label: preset.name }))
+])
+
 const healthFilterValues: AdminFileHealthFilter[] = [
   'all',
   'attention',
@@ -1691,19 +1665,26 @@ const handleHealthFilterChange = async (health: AdminFileHealthFilter) => {
   await syncHealthFilterQuery(health)
 }
 
-const handleStatusFilterChange = async (event: Event) => {
-  const target = event.target as HTMLSelectElement
-  await setStatusFilter(target.value as AdminFileStatusFilter)
+const handleStatusFilterChange = async (value: string | number) => {
+  await setStatusFilter(String(value) as AdminFileStatusFilter)
 }
 
-const handleTypeFilterChange = async (event: Event) => {
-  const target = event.target as HTMLSelectElement
-  await setTypeFilter(target.value as AdminFileTypeFilter)
+const handleTypeFilterChange = async (value: string | number) => {
+  await setTypeFilter(String(value) as AdminFileTypeFilter)
 }
 
-const handleHealthFilterSelect = async (event: Event) => {
-  const target = event.target as HTMLSelectElement
-  await handleHealthFilterChange(target.value as AdminFileHealthFilter)
+const handleHealthFilterSelect = async (value: string | number) => {
+  await handleHealthFilterChange(String(value) as AdminFileHealthFilter)
+}
+
+const handleSortByChange = async (value: string | number) => {
+  params.value.sort_by = String(value) as AdminFileSortBy
+  await handleSearch()
+}
+
+const handleSortOrderChange = async (value: string | number) => {
+  params.value.sort_order = String(value) as AdminFileSortOrder
+  await handleSearch()
 }
 
 const handleResetFilters = async () => {
@@ -1711,14 +1692,14 @@ const handleResetFilters = async () => {
   await syncHealthFilterQuery('all')
 }
 
-const handleViewPresetChange = async (event: Event) => {
-  const target = event.target as HTMLSelectElement
-  if (!target.value) {
+const handleViewPresetChange = async (value: string | number) => {
+  const presetId = String(value)
+  if (!presetId) {
     selectedViewPresetId.value = ''
     return
   }
 
-  await applyViewPreset(target.value)
+  await applyViewPreset(presetId)
   await syncHealthFilterQuery(params.value.health || 'all')
 }
 

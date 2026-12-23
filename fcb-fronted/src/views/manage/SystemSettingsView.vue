@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { RefreshCwIcon, SaveIcon } from 'lucide-vue-next'
 import SettingNumberInput from '@/components/common/SettingNumberInput.vue'
 import SettingSwitch from '@/components/common/SettingSwitch.vue'
+import ModernSelect from '@/components/common/ModernSelect.vue'
+import type { FileSizeUnit, SaveTimeUnit } from '@/utils/config-form'
 import { useSystemConfig } from '@/composables'
 
 import { useAdminHeaderActions } from '@/composables'
@@ -33,6 +35,105 @@ const updateAllowedFileTypes = (event: Event) => {
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean)
+}
+
+const themeSelectOptions = computed(() =>
+  (config.value.themes_choices || []).map((item) => ({
+    value: item.key,
+    label: `${item.name} (by ${item.author} V${item.version})`
+  }))
+)
+const themeSkinOptions = computed(() => [
+  { value: 'default', label: t('manage.settings.appearance.skinDefault') },
+  { value: 'clone', label: t('manage.settings.appearance.skinClone') }
+])
+const themeModeOptions = computed(() => [
+  { value: 'system', label: t('manage.settings.appearance.modeSystem') },
+  { value: 'light', label: t('manage.settings.appearance.modeLight') },
+  { value: 'dark', label: t('manage.settings.appearance.modeDark') }
+])
+const editToggleStyleOptions = computed(() => [
+  { value: 'pill', label: t('manage.settings.appearance.editToggleStylePill') },
+  { value: 'checkbox', label: t('manage.settings.appearance.editToggleStyleCheckbox') }
+])
+const storageMethodOptions = computed(() => [
+  { value: 'local', label: t('manage.settings.localStorage') },
+  { value: 's3', label: t('manage.settings.s3Storage') },
+  { value: 'webdav', label: t('manage.settings.webdavStorage') }
+])
+const s3SignatureOptions = computed(() => [
+  { value: 's3v2', label: t('manage.settings.s3v2') },
+  { value: 's3v4', label: t('manage.settings.s3v4') }
+])
+const s3AddressingOptions = computed(() => [
+  { value: 'auto', label: t('manage.settings.s3AddressingAuto') },
+  { value: 'path', label: t('manage.settings.s3AddressingPath') },
+  { value: 'virtual', label: t('manage.settings.s3AddressingVirtual') }
+])
+const fileSizeUnitOptions = computed(() => [
+  { value: 'KB', label: t('manage.settings.fileSizeUnits.kb') },
+  { value: 'MB', label: t('manage.settings.fileSizeUnits.mb') },
+  { value: 'GB', label: t('manage.settings.fileSizeUnits.gb') }
+])
+const codeGenerateOptions = computed(() => [
+  { value: 'number', label: t('manage.settings.codeGenerateNumber') },
+  { value: 'secret', label: t('manage.settings.codeGenerateSecret') }
+])
+const saveTimeUnitOptions = computed<Array<{ value: SaveTimeUnit; label: string }>>(() => [
+  { value: '秒', label: t('common.second') },
+  { value: '分', label: t('common.minute') },
+  { value: '时', label: t('common.hour') },
+  { value: '天', label: t('common.day') }
+])
+const storageLimitUnitOptions: Array<{ value: FileSizeUnit; label: string }> = [
+  { value: 'KB', label: 'KB' },
+  { value: 'MB', label: 'MB' },
+  { value: 'GB', label: 'GB' }
+]
+
+const setThemesSelect = (value: string | number) => {
+  config.value.themes_select = String(value)
+}
+const setDefaultThemeSkin = (value: string | number) => {
+  config.value.default_theme_skin = value === 'clone' ? 'clone' : 'default'
+}
+const setDefaultThemeMode = (value: string | number) => {
+  if (value === 'light' || value === 'dark' || value === 'system') {
+    config.value.default_theme_mode = value
+  }
+}
+const setEditToggleStyle = (value: string | number) => {
+  config.value.file_edit_toggle_style = value === 'checkbox' ? 'checkbox' : 'pill'
+}
+const setFileStorage = (value: string | number) => {
+  config.value.file_storage = String(value)
+}
+const setS3SignatureVersion = (value: string | number) => {
+  config.value.s3_signature_version = String(value)
+}
+const setS3AddressingStyle = (value: string | number) => {
+  config.value.s3_addressing_style = String(value)
+}
+const setCodeGenerateType = (value: string | number) => {
+  config.value.code_generate_type = value === 'number' ? 'number' : 'secret'
+}
+const setSizeUnit = (value: string | number) => {
+  const next = String(value)
+  if (next === 'KB' || next === 'MB' || next === 'GB') {
+    sizeUnit.value = next
+  }
+}
+const setSaveTimeUnit = (value: string | number) => {
+  const next = String(value)
+  if (next === '秒' || next === '分' || next === '时' || next === '天') {
+    saveTimeUnit.value = next
+  }
+}
+const setStorageLimitUnit = (value: string | number) => {
+  const next = String(value)
+  if (next === 'KB' || next === 'MB' || next === 'GB') {
+    storageLimitUnit.value = next
+  }
 }
 
 const headerConfig = computed(() => ({
@@ -202,22 +303,11 @@ onMounted(() => {
             >
               {{ t('manage.settings.themeSelection') }}
             </label>
-            <select
-              v-model="config.themes_select"
-              class="w-full rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border appearance-none bg-no-repeat bg-right focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none cursor-pointer"
-              :class="[
-                isDarkMode
-                  ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
-                  : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
-              ]"
-              style="
-                background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M7%208l3%203%203-3%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E');
-              "
-            >
-              <option v-for="item in config.themes_choices" :value="item.key" :key="item.key">
-                {{ item.name }} (by {{ item.author }} V{{ item.version }})
-              </option>
-            </select>
+            <ModernSelect
+              :model-value="config.themes_select"
+              :options="themeSelectOptions"
+              @update:model-value="setThemesSelect"
+            />
           </div>
 
           <!-- 默认外观（全站主题） -->
@@ -233,18 +323,11 @@ onMounted(() => {
                 >
                   {{ t('manage.settings.appearance.defaultSkin') }}
                 </label>
-                <select
-                  v-model="config.default_theme_skin"
-                  class="w-full rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none cursor-pointer"
-                  :class="[
-                    isDarkMode
-                      ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
-                      : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
-                  ]"
-                >
-                  <option value="default">{{ t('manage.settings.appearance.skinDefault') }}</option>
-                  <option value="clone">{{ t('manage.settings.appearance.skinClone') }}</option>
-                </select>
+                <ModernSelect
+                  :model-value="config.default_theme_skin"
+                  :options="themeSkinOptions"
+                  @update:model-value="setDefaultThemeSkin"
+                />
               </div>
               <div class="space-y-2">
                 <label
@@ -253,19 +336,11 @@ onMounted(() => {
                 >
                   {{ t('manage.settings.appearance.defaultMode') }}
                 </label>
-                <select
-                  v-model="config.default_theme_mode"
-                  class="w-full rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none cursor-pointer"
-                  :class="[
-                    isDarkMode
-                      ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
-                      : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
-                  ]"
-                >
-                  <option value="system">{{ t('manage.settings.appearance.modeSystem') }}</option>
-                  <option value="light">{{ t('manage.settings.appearance.modeLight') }}</option>
-                  <option value="dark">{{ t('manage.settings.appearance.modeDark') }}</option>
-                </select>
+                <ModernSelect
+                  :model-value="config.default_theme_mode"
+                  :options="themeModeOptions"
+                  @update:model-value="setDefaultThemeMode"
+                />
               </div>
             </div>
             <SettingSwitch
@@ -285,22 +360,11 @@ onMounted(() => {
               >
                 {{ t('manage.settings.appearance.editToggleStyle') }}
               </label>
-              <select
-                v-model="config.file_edit_toggle_style"
-                class="w-full rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none cursor-pointer"
-                :class="[
-                  isDarkMode
-                    ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
-                    : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
-                ]"
-              >
-                <option value="pill">
-                  {{ t('manage.settings.appearance.editToggleStylePill') }}
-                </option>
-                <option value="checkbox">
-                  {{ t('manage.settings.appearance.editToggleStyleCheckbox') }}
-                </option>
-              </select>
+              <ModernSelect
+                :model-value="config.file_edit_toggle_style"
+                :options="editToggleStyleOptions"
+                @update:model-value="setEditToggleStyle"
+              />
               <p class="text-xs" :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']">
                 {{ t('manage.settings.appearance.editToggleStyleHelp') }}
               </p>
@@ -429,22 +493,11 @@ onMounted(() => {
               >
                 {{ t('manage.settings.storageMethod') }}
               </label>
-              <select
-                v-model="config.file_storage"
-                class="w-full rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border appearance-none bg-no-repeat bg-right focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none cursor-pointer"
-                :class="[
-                  isDarkMode
-                    ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
-                    : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
-                ]"
-                style="
-                  background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M7%208l3%203%203-3%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E');
-                "
-              >
-                <option value="local">{{ t('manage.settings.localStorage') }}</option>
-                <option value="s3">{{ t('manage.settings.s3Storage') }}</option>
-                <option value="webdav">{{ t('manage.settings.webdavStorage') }}</option>
-              </select>
+              <ModernSelect
+                :model-value="config.file_storage"
+                :options="storageMethodOptions"
+                @update:model-value="setFileStorage"
+              />
             </div>
             <SettingSwitch
               v-if="config.file_storage === 'local'"
@@ -623,18 +676,11 @@ onMounted(() => {
                   >
                     {{ t('manage.settings.s3SignatureVersion') }}
                   </label>
-                  <select
-                    v-model="config.s3_signature_version"
-                    class="w-full rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none"
-                    :class="[
-                      isDarkMode
-                        ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
-                        : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
-                    ]"
-                  >
-                    <option value="s3v2">{{ t('manage.settings.s3v2') }}</option>
-                    <option value="s3v4">{{ t('manage.settings.s3v4') }}</option>
-                  </select>
+                  <ModernSelect
+                    :model-value="config.s3_signature_version"
+                    :options="s3SignatureOptions"
+                    @update:model-value="setS3SignatureVersion"
+                  />
                 </div>
 
                 <div class="space-y-2">
@@ -644,19 +690,11 @@ onMounted(() => {
                   >
                     {{ t('manage.settings.s3AddressingStyle') }}
                   </label>
-                  <select
-                    v-model="config.s3_addressing_style"
-                    class="w-full rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none"
-                    :class="[
-                      isDarkMode
-                        ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
-                        : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
-                    ]"
-                  >
-                    <option value="auto">{{ t('manage.settings.s3AddressingAuto') }}</option>
-                    <option value="path">{{ t('manage.settings.s3AddressingPath') }}</option>
-                    <option value="virtual">{{ t('manage.settings.s3AddressingVirtual') }}</option>
-                  </select>
+                  <ModernSelect
+                    :model-value="config.s3_addressing_style"
+                    :options="s3AddressingOptions"
+                    @update:model-value="setS3AddressingStyle"
+                  />
                 </div>
 
                 <div class="space-y-2">
@@ -738,19 +776,12 @@ onMounted(() => {
                       : 'border-zinc-200/80 bg-white/80 text-zinc-950 placeholder-zinc-400 hover:border-zinc-300'
                   ]"
                 />
-                <select
-                  v-model="sizeUnit"
-                  class="rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none"
-                  :class="[
-                    isDarkMode
-                      ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
-                      : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
-                  ]"
-                >
-                  <option value="KB">{{ t('manage.settings.fileSizeUnits.kb') }}</option>
-                  <option value="MB">{{ t('manage.settings.fileSizeUnits.mb') }}</option>
-                  <option value="GB">{{ t('manage.settings.fileSizeUnits.gb') }}</option>
-                </select>
+                <ModernSelect
+                  :model-value="sizeUnit"
+                  :options="fileSizeUnitOptions"
+                  class="w-28"
+                  @update:model-value="setSizeUnit"
+                />
               </div>
             </div>
 
@@ -822,18 +853,11 @@ onMounted(() => {
               >
                 {{ t('manage.settings.codeGenerateType') }}
               </label>
-              <select
-                v-model="config.code_generate_type"
-                class="w-full rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none"
-                :class="[
-                  isDarkMode
-                    ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
-                    : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
-                ]"
-              >
-                <option value="number">{{ t('manage.settings.codeGenerateNumber') }}</option>
-                <option value="secret">{{ t('manage.settings.codeGenerateSecret') }}</option>
-              </select>
+              <ModernSelect
+                :model-value="config.code_generate_type"
+                :options="codeGenerateOptions"
+                @update:model-value="setCodeGenerateType"
+              />
               <p class="text-xs" :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']">
                 {{ t('manage.settings.codeGenerateTypeHelp') }}
               </p>
@@ -858,20 +882,12 @@ onMounted(() => {
                       : 'border-zinc-200/80 bg-white/80 text-zinc-950 placeholder-zinc-400 hover:border-zinc-300'
                   ]"
                 />
-                <select
-                  v-model="saveTimeUnit"
-                  class="rounded-md shadow-sm px-4 py-2.5 transition-all duration-200 ease-in-out border focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500 outline-none"
-                  :class="[
-                    isDarkMode
-                      ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
-                      : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
-                  ]"
-                >
-                  <option value="秒">{{ t('common.second') }}</option>
-                  <option value="分">{{ t('common.minute') }}</option>
-                  <option value="时">{{ t('common.hour') }}</option>
-                  <option value="天">{{ t('common.day') }}</option>
-                </select>
+                <ModernSelect
+                  :model-value="saveTimeUnit"
+                  :options="saveTimeUnitOptions"
+                  class="w-24"
+                  @update:model-value="setSaveTimeUnit"
+                />
               </div>
             </div>
 
@@ -895,19 +911,12 @@ onMounted(() => {
                       : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
                   ]"
                 />
-                <select
-                  v-model="storageLimitUnit"
-                  class="rounded-md border px-4 py-2.5 shadow-sm outline-none transition-all duration-200 focus:border-zinc-500 focus:ring-2 focus:ring-zinc-500"
-                  :class="[
-                    isDarkMode
-                      ? 'border-white/10 bg-zinc-950/45 text-white hover:border-white/20'
-                      : 'border-zinc-200/80 bg-white/80 text-zinc-950 hover:border-zinc-300'
-                  ]"
-                >
-                  <option value="KB">KB</option>
-                  <option value="MB">MB</option>
-                  <option value="GB">GB</option>
-                </select>
+                <ModernSelect
+                  :model-value="storageLimitUnit"
+                  :options="storageLimitUnitOptions"
+                  class="w-24"
+                  @update:model-value="setStorageLimitUnit"
+                />
               </div>
               <p class="text-xs" :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']">
                 {{ t('admin.settings.storageLimitHelp') }}

@@ -104,11 +104,11 @@
           <span class="text-xs font-medium" :class="[mutedTextClass]">
             {{ t('admin.localShare.expire') }}
           </span>
-          <select v-model="expireStyle" class="w-full rounded-lg border px-3 py-2 text-sm" :class="[fieldClass]">
-            <option v-for="option in expireOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </option>
-          </select>
+          <ModernSelect
+            :model-value="expireStyle"
+            :options="expireOptions"
+            @update:model-value="setExpireStyle"
+          />
         </label>
         <label v-if="expireStyle !== 'forever'" class="block space-y-1">
           <span class="text-xs font-medium" :class="[mutedTextClass]">
@@ -149,6 +149,7 @@ import { useRouter } from 'vue-router'
 import { ChevronRightIcon, FileIcon, FolderIcon, RefreshCwIcon } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseModal from '@/components/common/BaseModal.vue'
+import ModernSelect from '@/components/common/ModernSelect.vue'
 import { ROUTES } from '@/constants'
 import { useInjectedDarkMode, useLocalShare } from '@/composables'
 import { formatFileSize } from '@/utils/common'
@@ -182,6 +183,9 @@ const {
 } = useLocalShare()
 
 const primaryTextClass = computed(() => (isDarkMode.value ? 'text-white' : 'text-zinc-950'))
+const setExpireStyle = (value: string | number) => {
+  expireStyle.value = String(value)
+}
 const mutedTextClass = computed(() => (isDarkMode.value ? 'text-zinc-400' : 'text-zinc-500'))
 const panelClass = computed(() =>
   isDarkMode.value

@@ -149,11 +149,14 @@
             <div class="clone-opts">
               <span>
                 {{ t('clone.sendPanel.expiration') }}
-                <select v-if="!burnAfterRead" v-model="expirationCombined" :aria-label="t('clone.sendPanel.expiration')">
-                  <option v-for="option in expirationChoices" :key="option.value" :value="option.value">
-                    {{ option.label }}
-                  </option>
-                </select>
+                <ModernSelect
+                  v-if="!burnAfterRead"
+                  :model-value="expirationCombined"
+                  :options="expirationChoices"
+                  variant="clone"
+                  :aria-label="t('clone.sendPanel.expiration')"
+                  @update:model-value="setExpirationCombined"
+                />
                 <b v-else class="clone-exp-burn">{{ t('clone.sendPanel.burnFixed') }}</b>
               </span>
               <button type="button" class="clone-records-link" @click="toggleSendDrawer">
@@ -483,6 +486,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import QRCode from 'qrcode.vue'
 import { LogInIcon, ShieldCheckIcon } from 'lucide-vue-next'
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
+import ModernSelect from '@/components/common/ModernSelect.vue'
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue'
 import SideDrawer from '@/components/common/SideDrawer.vue'
 import SentRecordList from '@/components/common/SentRecordList.vue'
@@ -665,6 +669,9 @@ const expirationCombined = computed({
     expirationValue.value = amount
   }
 })
+const setExpirationCombined = (value: string | number) => {
+  expirationCombined.value = String(value)
+}
 watch(
   expirationChoices,
   (choices) => {

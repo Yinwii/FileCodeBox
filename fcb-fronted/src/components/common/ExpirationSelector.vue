@@ -73,54 +73,24 @@
             </button>
           </div>
         </template>
-        <select
-          :value="expirationMethod"
-          @change="updateMethod"
+        <ModernSelect
+          :model-value="expirationMethod"
+          :options="options"
+          variant="bare"
+          :aria-label="t('send.expiration.label')"
           :class="[
-            'absolute right-0 top-0 h-full appearance-none cursor-pointer transition-all duration-300',
-            'focus:outline-none focus:ring-2 focus:ring-offset-0',
-            expirationMethod === 'forever'
-              ? 'w-full px-5 rounded-2xl'
-              : 'w-28 pl-4 pr-9 border-l rounded-r-2xl',
+            'absolute right-0 top-0 h-full',
+            expirationMethod === 'forever' ? 'w-full' : 'w-28'
+          ]"
+          :trigger-class="[
+            'h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-0',
+            expirationMethod === 'forever' ? 'px-5 rounded-2xl' : 'pl-4 pr-9 border-l rounded-r-2xl',
             isDarkMode
-              ? 'text-zinc-100 border-zinc-800 focus:ring-white/10 bg-zinc-950/50'
-              : 'text-slate-900 border-slate-200 focus:ring-zinc-950/10 bg-white'
+              ? 'text-zinc-100 border-zinc-800 focus-visible:ring-white/10 bg-zinc-950/50'
+              : 'text-slate-900 border-slate-200 focus-visible:ring-zinc-950/10 bg-white'
           ]"
-          :style="{
-            color: isDarkMode ? '#f4f4f5' : '#0f172a',
-            backgroundColor: isDarkMode ? 'rgba(9, 9, 11, 0.5)' : '#ffffff'
-          }"
-        >
-          <option
-            v-for="option in options"
-            :key="option.value"
-            :value="option.value"
-            :class="[isDarkMode ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-slate-900']"
-            :style="{
-              color: isDarkMode ? '#f4f4f5' : '#0f172a',
-              backgroundColor: isDarkMode ? '#18181b' : '#ffffff'
-            }"
-          >
-            {{ option.label }}
-          </option>
-        </select>
-        <div
-          class="absolute pointer-events-none"
-          :class="[
-            expirationMethod === 'forever' ? 'right-3' : 'right-2',
-            'top-1/2 -translate-y-1/2',
-            isDarkMode ? 'text-zinc-400' : 'text-slate-500'
-          ]"
-        >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </div>
+          @update:model-value="updateMethod"
+        />
       </div>
     </div>
   </div>
@@ -129,6 +99,7 @@
 <script setup lang="ts">
 import { inject } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ModernSelect from '@/components/common/ModernSelect.vue'
 
 const { t } = useI18n()
 
@@ -150,9 +121,8 @@ const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 const isDarkMode = inject('isDarkMode')
 
-const updateMethod = (event: Event) => {
-  const target = event.target as HTMLSelectElement
-  emit('update:expirationMethod', target.value)
+const updateMethod = (value: string | number) => {
+  emit('update:expirationMethod', String(value))
 }
 
 const updateValue = (event: Event) => {
