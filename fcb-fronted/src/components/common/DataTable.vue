@@ -25,7 +25,7 @@
             <th
               v-for="header in headers"
               :key="header"
-              class="px-6 py-3.5 text-left text-xs font-medium uppercase tracking-wider"
+              class="whitespace-nowrap px-2.5 py-3 text-left text-xs font-medium uppercase tracking-wider"
               :class="[isDarkMode ? 'text-zinc-400' : 'text-zinc-500']"
             >
               {{ header }}

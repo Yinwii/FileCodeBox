@@ -737,7 +737,8 @@ export default {
       suffix: 'File Extension',
       suffixPlaceholder: 'Enter file extension',
       downloadLimit: 'Download Limit',
-      downloadLimitPlaceholder: 'Enter download limit'
+      downloadLimitPlaceholder: 'Enter download limit',
+      unlimited: 'Unlimited'
     }
   },
 

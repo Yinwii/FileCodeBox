@@ -731,7 +731,8 @@ export default {
       suffix: '文件后缀',
       suffixPlaceholder: '输入文件后缀',
       downloadLimit: '下载次数限制',
-      downloadLimitPlaceholder: '输入下载次数限制'
+      downloadLimitPlaceholder: '输入下载次数限制',
+      unlimited: '不限次数'
     }
   },
 

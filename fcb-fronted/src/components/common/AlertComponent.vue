@@ -9,12 +9,12 @@
       :key="alert.id"
       :class="['w-full overflow-hidden rounded-2xl border shadow-2xl backdrop-blur-2xl', cardClass]"
     >
-      <div class="flex items-start gap-3 p-4">
+      <div class="flex items-center gap-2.5 px-3 py-2.5">
         <div
-          class="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl"
+          class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg"
           :class="iconToneClass(alert.type)"
         >
-          <component :is="alertIcons[alert.type]" class="h-5 w-5" />
+          <component :is="alertIcons[alert.type]" class="h-4 w-4" />
         </div>
         <div class="min-w-0 flex-1">
           <p class="break-words text-sm font-medium leading-5" :class="messageClass">

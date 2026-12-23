@@ -347,7 +347,7 @@
               isDarkMode ? 'hover:bg-gray-700/70' : 'hover:bg-gray-50'
             ]"
           >
-            <td class="px-6 py-4 whitespace-nowrap">
+            <td class="px-2.5 py-3 whitespace-nowrap">
               <input
                 type="checkbox"
                 class="h-4 w-4 rounded border-gray-300 text-zinc-600 focus:ring-zinc-500"
@@ -357,10 +357,10 @@
                 @change="toggleFileSelection(file.id)"
               />
             </td>
-            <td class="px-6 py-4 whitespace-nowrap">
+            <td class="px-2.5 py-3 whitespace-nowrap">
               <button
                 type="button"
-                class="group inline-flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-sm font-semibold tracking-wide transition-colors"
+                class="group inline-flex items-center gap-1 rounded-lg px-1.5 py-1 font-mono text-sm font-semibold tracking-wide transition-colors"
                 :class="[
                   primaryTextClass,
                   isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'
@@ -380,21 +380,21 @@
                 />
               </button>
             </td>
-            <td class="px-6 py-4 whitespace-nowrap">
-              <div class="flex items-center gap-2.5">
-                <div class="shrink-0 rounded-lg p-2" :class="[isDarkMode ? 'bg-gray-700' : 'bg-gray-100']">
+            <td class="px-2.5 py-3 whitespace-nowrap">
+              <div class="flex min-w-0 items-center gap-2">
+                <div class="shrink-0 rounded-lg p-1.5" :class="[isDarkMode ? 'bg-gray-700' : 'bg-gray-100']">
                   <FileTextIcon v-if="file.isTextFile" class="h-4 w-4" :class="[mutedTextClass]" />
                   <FileIcon v-else class="h-4 w-4" :class="[mutedTextClass]" />
                 </div>
                 <span
-                  class="max-w-[20rem] truncate text-sm font-medium"
+                  class="max-w-[7.5rem] truncate text-sm font-medium"
                   :class="[primaryTextClass]"
                   :title="file.displayName"
                 >
                   {{ file.displayName }}
                 </span>
                 <span
-                  class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
+                  class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-medium leading-4"
                   :class="getInsightBadgeClass(file.statusInsightSeverity)"
                   :title="file.displayHealthAction"
                 >
@@ -402,25 +402,25 @@
                 </span>
               </div>
             </td>
-            <td class="px-6 py-4 whitespace-nowrap">
+            <td class="px-2.5 py-3 whitespace-nowrap">
               <span
-                class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
+                class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
                 :class="getTypeBadgeClass(file)"
               >
                 {{ getTypeLabel(file) }}
               </span>
             </td>
-            <td class="px-6 py-4 whitespace-nowrap">
+            <td class="px-2.5 py-3 whitespace-nowrap">
               <span
-                class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
+                class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
                 :class="[isDarkMode ? 'bg-gray-700 text-zinc-300' : 'bg-gray-100 text-zinc-800']"
               >
                 {{ file.displaySize }}
               </span>
             </td>
-            <td class="px-6 py-4 whitespace-nowrap">
+            <td class="px-2.5 py-3 whitespace-nowrap">
               <span class="text-sm" :class="[primaryTextClass]">{{ file.displayUsage }}</span>
-              <span class="ml-2 text-xs" :class="[mutedTextClass]">
+              <span class="ml-1.5 text-[11px]" :class="[mutedTextClass]">
                 {{
                   file.remainingDownloadsValue === null
                     ? t('fileManage.unlimited')
@@ -428,25 +428,26 @@
                 }}
               </span>
             </td>
-            <td class="px-6 py-4 whitespace-nowrap">
-              <span class="text-sm" :class="[primaryTextClass]">
+            <td class="px-2.5 py-3 whitespace-nowrap tabular-nums">
+              <span class="text-xs" :class="[primaryTextClass]">
                 {{ file.displayExpiredAt }}
               </span>
             </td>
-            <td class="px-6 py-4 whitespace-nowrap">
+            <td class="px-2.5 py-3 whitespace-nowrap">
               <span
-                class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
+                class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
                 :class="getStatusBadgeClass(file)"
               >
                 {{ file.isExpiredFile ? t('fileManage.expired') : t('fileManage.active') }}
               </span>
             </td>
-            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-              <div class="flex items-center justify-end gap-2">
+            <td class="px-2.5 py-3 whitespace-nowrap text-right text-sm font-medium">
+              <div class="flex items-center justify-end gap-1">
                 <button
                   type="button"
                   :title="t('fileManage.detail')"
-                  class="inline-flex items-center rounded-md px-3 py-1.5 transition-colors duration-200"
+                  :aria-label="t('fileManage.detail')"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-200"
                   :class="[
                     isDarkMode
                       ? 'bg-zinc-900/20 text-zinc-300 hover:bg-zinc-900/30'
@@ -454,14 +455,14 @@
                   ]"
                   @click="openFileDetail(file)"
                 >
-                  <FileTextIcon class="mr-1.5 h-4 w-4" />
-                  {{ t('fileManage.detail') }}
+                  <FileTextIcon class="h-4 w-4" />
                 </button>
                 <button
                   v-if="file.canPreviewText"
                   type="button"
                   :title="t('fileManage.viewText')"
-                  class="inline-flex items-center rounded-md px-3 py-1.5 transition-colors duration-200"
+                  :aria-label="t('fileManage.viewText')"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-200"
                   :class="[
                     isDarkMode
                       ? 'bg-gray-700 text-zinc-300 hover:bg-gray-600'
@@ -469,16 +470,18 @@
                   ]"
                   @click="openTextPreview(file)"
                 >
-                  <EyeIcon class="mr-1.5 h-4 w-4" />
-                  {{ t('fileManage.viewText') }}
+                  <EyeIcon class="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   :title="
                     file.isTextFile ? t('fileManage.exportText') : t('fileManage.downloadFile')
                   "
+                  :aria-label="
+                    file.isTextFile ? t('fileManage.exportText') : t('fileManage.downloadFile')
+                  "
                   :disabled="Boolean(downloadingFileId)"
-                  class="inline-flex items-center rounded-md px-3 py-1.5 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60"
                   :class="[
                     isDarkMode
                       ? 'bg-zinc-900/20 text-zinc-300 hover:bg-zinc-900/30'
@@ -488,14 +491,15 @@
                 >
                   <RefreshCwIcon
                     v-if="downloadingFileId === file.id"
-                    class="mr-1.5 h-4 w-4 animate-spin"
+                    class="h-4 w-4 animate-spin"
                   />
-                  <DownloadIcon v-else class="mr-1.5 h-4 w-4" />
-                  {{ file.isTextFile ? t('fileManage.exportText') : t('fileManage.downloadFile') }}
+                  <DownloadIcon v-else class="h-4 w-4" />
                 </button>
                 <button
                   type="button"
-                  class="inline-flex items-center rounded-md px-3 py-1.5 transition-colors duration-200"
+                  :title="t('common.edit')"
+                  :aria-label="t('common.edit')"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-200"
                   :class="[
                     isDarkMode
                       ? 'bg-zinc-900/20 text-zinc-300 hover:bg-zinc-900/30'
@@ -503,12 +507,13 @@
                   ]"
                   @click="openEditModal(file)"
                 >
-                  <PencilIcon class="mr-1.5 h-4 w-4" />
-                  {{ t('common.edit') }}
+                  <PencilIcon class="h-4 w-4" />
                 </button>
                 <button
                   type="button"
-                  class="inline-flex items-center rounded-md px-3 py-1.5 transition-colors duration-200"
+                  :title="t('common.delete')"
+                  :aria-label="t('common.delete')"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-200"
                   :class="[
                     isDarkMode
                       ? 'bg-red-900/20 text-red-300 hover:bg-red-900/30'
@@ -516,8 +521,7 @@
                   ]"
                   @click="deleteFile(file.id)"
                 >
-                  <TrashIcon class="mr-1.5 h-4 w-4" />
-                  {{ t('common.delete') }}
+                  <TrashIcon class="h-4 w-4" />
                 </button>
               </div>
             </td>
@@ -977,11 +981,31 @@
           :label="t('send.expiration.label')"
         />
         <FileEditField
-          v-model="editForm.expired_count"
+          v-model="editDownloadLimitValue"
           type="number"
           :label="t('fileManage.form.downloadLimit')"
-          :placeholder="t('fileManage.form.downloadLimitPlaceholder')"
-        />
+          :placeholder="
+            isEditDownloadUnlimited
+              ? t('fileManage.form.unlimited')
+              : t('fileManage.form.downloadLimitPlaceholder')
+          "
+          :disabled="isEditDownloadUnlimited"
+        >
+          <template #label-action>
+            <label
+              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium"
+              :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+            >
+              <input
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-zinc-600 focus:ring-zinc-500"
+                :checked="isEditDownloadUnlimited"
+                @change="toggleEditDownloadUnlimited"
+              />
+              <span>{{ t('fileManage.form.unlimited') }}</span>
+            </label>
+          </template>
+        </FileEditField>
       </div>
 
       <template #footer>
@@ -1052,11 +1076,31 @@
         />
         <FileEditField
           v-else-if="batchEditForm.mode === 'downloadLimit'"
-          v-model="batchEditForm.expired_count"
+          v-model="batchDownloadLimitValue"
           type="number"
           :label="t('fileManage.batchEditDownloadLimit')"
-          :placeholder="t('fileManage.form.downloadLimitPlaceholder')"
-        />
+          :placeholder="
+            isBatchDownloadUnlimited
+              ? t('fileManage.form.unlimited')
+              : t('fileManage.form.downloadLimitPlaceholder')
+          "
+          :disabled="isBatchDownloadUnlimited"
+        >
+          <template #label-action>
+            <label
+              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium"
+              :class="[isDarkMode ? 'text-zinc-300' : 'text-zinc-700']"
+            >
+              <input
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-zinc-600 focus:ring-zinc-500"
+                :checked="isBatchDownloadUnlimited"
+                @change="toggleBatchDownloadUnlimited"
+              />
+              <span>{{ t('fileManage.form.unlimited') }}</span>
+            </label>
+          </template>
+        </FileEditField>
         <div
           v-else
           class="rounded-lg border px-4 py-3 text-sm"
@@ -1302,6 +1346,32 @@ const mutedTextClass = computed(() => (isDarkMode.value ? 'text-zinc-400' : 'tex
 const alertStore = useAlertStore()
 const copiedCodeId = ref<number | null>(null)
 let copiedCodeTimer: ReturnType<typeof setTimeout> | null = null
+
+const isEditDownloadUnlimited = computed(
+  () => editForm.value.expired_count !== null && editForm.value.expired_count < 0
+)
+const editDownloadLimitValue = computed<number | null>({
+  get: () => (isEditDownloadUnlimited.value ? null : editForm.value.expired_count),
+  set: (value) => {
+    editForm.value.expired_count = value
+  }
+})
+const toggleEditDownloadUnlimited = () => {
+  editForm.value.expired_count = isEditDownloadUnlimited.value ? 1 : -1
+}
+const isBatchDownloadUnlimited = computed(
+  () => batchEditForm.value.expired_count !== null && batchEditForm.value.expired_count < 0
+)
+const batchDownloadLimitValue = computed<number | null>({
+  get: () => (isBatchDownloadUnlimited.value ? null : batchEditForm.value.expired_count),
+  set: (value) => {
+    batchEditForm.value.expired_count = value
+  }
+})
+const toggleBatchDownloadUnlimited = () => {
+  batchEditForm.value.expired_count = isBatchDownloadUnlimited.value ? 1 : -1
+}
+
 const copyRowCode = async (file: { id: number; code: string }) => {
   const copied = await copyToClipboard(file.code, {
     successMsg: t('fileManage.copyCodeSuccess'),

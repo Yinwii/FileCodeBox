@@ -1,28 +1,32 @@
 <template>
   <div class="space-y-2 group">
-    <label
-      class="text-sm font-medium flex items-center space-x-2 transition-colors duration-200"
-      :class="[
-        isDarkMode
-          ? 'text-gray-300 group-focus-within:text-zinc-100'
-          : 'text-gray-700 group-focus-within:text-zinc-950'
-      ]"
-    >
-      <span>{{ label }}</span>
-      <div
-        class="h-px flex-1 transition-colors duration-200"
+    <div class="flex items-center justify-between gap-3">
+      <label
+        class="text-sm font-medium flex flex-1 items-center space-x-2 transition-colors duration-200"
         :class="[
           isDarkMode
-            ? 'bg-gray-700 group-focus-within:bg-zinc-500/50'
-            : 'bg-gray-200 group-focus-within:bg-zinc-500/30'
+            ? 'text-gray-300 group-focus-within:text-zinc-100'
+            : 'text-gray-700 group-focus-within:text-zinc-950'
         ]"
-      ></div>
-    </label>
+      >
+        <span>{{ label }}</span>
+        <div
+          class="h-px flex-1 transition-colors duration-200"
+          :class="[
+            isDarkMode
+              ? 'bg-gray-700 group-focus-within:bg-zinc-500/50'
+              : 'bg-gray-200 group-focus-within:bg-zinc-500/30'
+          ]"
+        ></div>
+      </label>
+      <slot name="label-action" />
+    </div>
     <div class="relative rounded-lg shadow-sm">
       <input
         :type="type"
-        :value="modelValue ?? ''"
-        class="block w-full rounded-lg border-0 py-2.5 pl-4 pr-10 transition-all duration-200 focus:ring-2 focus:ring-inset sm:text-sm"
+        :value="disabled ? '' : (modelValue ?? '')"
+        :disabled="disabled"
+        class="block w-full rounded-lg border-0 py-2.5 pl-4 pr-10 transition-all duration-200 focus:ring-2 focus:ring-inset disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
         :class="[
           isDarkMode
             ? 'bg-gray-700/50 text-white placeholder-gray-400 focus:ring-zinc-500/50'
@@ -32,6 +36,7 @@
         @input="handleInput"
       />
       <div
+        v-if="!disabled"
         class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none transition-opacity duration-200 opacity-0 group-focus-within:opacity-100"
       >
         <CheckIcon class="w-5 h-5" :class="[isDarkMode ? 'text-zinc-100' : 'text-zinc-900']" />
@@ -50,10 +55,12 @@ const props = withDefaults(
     modelValue: string | number | null
     placeholder?: string
     type?: 'text' | 'number' | 'datetime-local'
+    disabled?: boolean
   }>(),
   {
     placeholder: '',
-    type: 'text'
+    type: 'text',
+    disabled: false
   }
 )
 
