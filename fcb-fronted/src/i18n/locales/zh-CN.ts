@@ -918,6 +918,17 @@ export default {
       saveTimeHelp: '永久表示不限制最长保存时间；自定义支持如 2周、6个月、45天、1.5天（月按 30 天、年按 365 天计）。',
       saveTimeCustomPlaceholder: '如 2周 / 6个月 / 45天',
       saveTimeCustomInvalid: '自定义最长保存时间格式不正确，请输入如 2周、6个月、45天',
+      timeUnits: {
+        second: '秒',
+        minute: '分钟',
+        hour: '小时',
+        day: '天',
+        week: '周',
+        month: '月',
+        year: '年',
+        custom: '自定义',
+        forever: '永久'
+      },
       s3AccessKeyId: 'Access Key ID',
       s3SecretAccessKey: 'Secret Access Key',
       s3BucketName: '存储桶名称',
