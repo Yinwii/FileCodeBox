@@ -341,21 +341,28 @@
                 />
               </button>
             </td>
-            <td class="px-2.5 py-3 whitespace-nowrap">
+            <td class="fcb-name-cell px-2.5 py-3 whitespace-nowrap">
               <div class="flex min-w-0 items-center gap-2">
                 <div class="shrink-0 rounded-lg p-1.5" :class="[isDarkMode ? 'bg-gray-700' : 'bg-gray-100']">
                   <FileTextIcon v-if="file.isTextFile" class="h-4 w-4" :class="[mutedTextClass]" />
                   <FileIcon v-else class="h-4 w-4" :class="[mutedTextClass]" />
                 </div>
                 <span
-                  class="max-w-[7.5rem] truncate text-sm font-medium"
-                  :class="[primaryTextClass]"
+                  class="fcb-name-wrap min-w-0 flex-1"
+                  :data-fullname="file.displayName"
                   :title="file.displayName"
                 >
-                  {{ file.displayName }}
+                  <span
+                    class="fcb-file-name block truncate text-sm font-medium"
+                    :class="[primaryTextClass]"
+                    @mouseenter="onFileNameEnter"
+                    @mouseleave="onFileNameLeave"
+                  >
+                    {{ file.displayName }}
+                  </span>
                 </span>
                 <span
-                  class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-medium leading-4"
+                  class="ml-auto inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-medium leading-4"
                   :class="getInsightBadgeClass(file.statusInsightSeverity)"
                   :title="file.displayHealthAction"
                 >
@@ -1869,9 +1876,55 @@ const headerConfig = computed(() => ({
 }))
 useAdminHeaderActions(headerConfig)
 
+const onFileNameEnter = (ev: MouseEvent) => {
+  const el = ev.currentTarget as HTMLElement
+  const overflow = Math.max(0, el.scrollWidth - el.clientWidth)
+  if (overflow > 2) {
+    el.style.setProperty('--fcb-overflow', String(overflow) + 'px')
+    el.classList.add('is-overflow')
+  }
+}
+
+const onFileNameLeave = (ev: MouseEvent) => {
+  ;(ev.currentTarget as HTMLElement).classList.remove('is-overflow')
+}
+
 onMounted(() => {
   params.value.health = getRouteHealthFilter()
   void loadViewPresets()
   void loadFiles()
 })
 </script>
+
+<style scoped>
+.fcb-name-cell { min-width: 15rem; }
+.fcb-name-wrap { position: relative; display: block; }
+.fcb-name-wrap:hover::after {
+  content: attr(data-fullname);
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 80;
+  display: block;
+  max-width: 30rem;
+  min-width: max-content;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #18181b;
+  color: #fafafa;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: normal;
+  word-break: break-all;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  pointer-events: none;
+}
+.fcb-file-name.is-overflow:hover {
+  animation: fcb-file-name-scroll 7s ease-in-out infinite alternate;
+}
+@keyframes fcb-file-name-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--fcb-overflow, 0px))); }
+}
+</style>
