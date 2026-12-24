@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConfigService } from '@/services'
+import { TIME_CONSTANTS } from '@/constants'
 import { useAlertStore } from '@/stores/alertStore'
 import { useConfigStore } from '@/stores/configStore'
 import type { CodeGenerateType, ConfigState } from '@/types'
@@ -146,9 +147,11 @@ export function useSystemConfig() {
 
       if (response.code === 200 && response.detail) {
         config.value = normalizeEditableConfig(response.detail)
-        const notifyMessage = configStore.applyRemoteConfig(config.value)
-        if (notifyMessage) {
-          alertStore.showAlert(notifyMessage, 'success')
+        const notice = configStore.applyRemoteConfig(config.value)
+        if (notice) {
+          alertStore.showAlert(notice.message, 'success', TIME_CONSTANTS.ALERT_DURATION, {
+            html: notice.html
+          })
         }
 
         return config.value

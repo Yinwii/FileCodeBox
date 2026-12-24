@@ -17,7 +17,13 @@
           <component :is="alertIcons[alert.type]" class="h-4 w-4" />
         </div>
         <div class="min-w-0 flex-1">
-          <p class="break-words text-sm font-medium leading-5" :class="messageClass">
+          <p
+            v-if="alert.html"
+            class="break-words text-sm font-medium leading-5"
+            :class="richMessageClass"
+            v-html="alert.message"
+          ></p>
+          <p v-else class="break-words text-sm font-medium leading-5" :class="messageClass">
             {{ alert.message }}
           </p>
         </div>
@@ -72,6 +78,14 @@ const cardClass = computed(() =>
 )
 
 const messageClass = computed(() => (isDarkMode.value ? 'text-zinc-100' : 'text-zinc-900'))
+const richMessageClass = computed(() => [
+  messageClass.value,
+  '[&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-2 [&_a]:transition-colors',
+  '[&_strong]:font-semibold',
+  isDarkMode.value
+    ? '[&_a]:text-teal-300 [&_a:hover]:text-teal-200'
+    : '[&_a]:text-teal-700 [&_a:hover]:text-teal-600'
+])
 const closeClass = computed(() =>
   isDarkMode.value
     ? 'text-zinc-500 hover:bg-white/10 hover:text-zinc-200'

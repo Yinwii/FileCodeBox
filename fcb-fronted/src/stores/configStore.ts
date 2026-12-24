@@ -10,6 +10,12 @@ import {
   writeStoredConfig,
   type PublicConfig
 } from '@/utils/config-storage'
+import { escapeNoticeText, sanitizeNoticeHtml } from '@/utils/notice'
+
+export interface RemoteNotice {
+  message: string
+  html: boolean
+}
 
 export const useConfigStore = defineStore('config', () => {
   const config = ref<PublicConfig>({
@@ -30,7 +36,7 @@ export const useConfigStore = defineStore('config', () => {
     writeStoredConfig(config.value)
   }
 
-  const applyRemoteConfig = (nextConfig: Partial<ConfigState>): string | null => {
+  const applyRemoteConfig = (nextConfig: Partial<ConfigState>): RemoteNotice | null => {
     updateConfig(nextConfig)
 
     const { notify_title: notifyTitle, notify_content: notifyContent } = nextConfig
@@ -44,7 +50,10 @@ export const useConfigStore = defineStore('config', () => {
     }
 
     writeNotifyKey(notifyKey)
-    return `${notifyTitle}: ${notifyContent}`
+    return {
+      message: `<strong>${escapeNoticeText(notifyTitle)}</strong>: ${sanitizeNoticeHtml(notifyContent)}`,
+      html: true
+    }
   }
 
   const applyPublicMeta = (nextMeta: PublicConfigMeta | undefined) => {

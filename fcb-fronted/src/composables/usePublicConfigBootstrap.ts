@@ -1,4 +1,5 @@
 import { ConfigService } from '@/services'
+import { TIME_CONSTANTS } from '@/constants'
 import { useAlertStore } from '@/stores/alertStore'
 import { useConfigStore } from '@/stores/configStore'
 
@@ -14,9 +15,11 @@ export function usePublicConfigBootstrap() {
     }
 
     configStore.applyPublicMeta(res.detail.meta)
-    const notifyMessage = configStore.applyRemoteConfig(res.detail.config)
-    if (notifyMessage) {
-      alertStore.showAlert(notifyMessage, 'success')
+    const notice = configStore.applyRemoteConfig(res.detail.config)
+    if (notice) {
+      alertStore.showAlert(notice.message, 'success', TIME_CONSTANTS.ALERT_DURATION, {
+        html: notice.html
+      })
     }
   }
 

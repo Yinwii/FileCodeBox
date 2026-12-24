@@ -12,6 +12,7 @@ export interface Alert {
   progress: number
   duration: number
   startTime: number
+  html?: boolean
 }
 
 export type UploadStatus = 'idle' | 'uploading' | 'success' | 'error'
